@@ -3,101 +3,324 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sol-1 — day one, on your lock screen</title>
-<meta name="description" content="Sol-1 (day one): a sobriety and habit tracker for Android with a widget that puts your streak on the Pixel lock screen.">
+<title>Sol-1 — day one, growing on your lock screen</title>
+<meta name="description" content="Sol-1 stands for day one. A sobriety and habit tracker for Android where every streak is a living organism, on your lock screen and home screen.">
+<meta name="theme-color" content="#0b0e09">
 <meta name="color-scheme" content="dark">
+<meta property="og:title" content="Sol-1: day one, growing on your lock screen">
+<meta property="og:description" content="A sobriety and habit tracker for Android. Every streak is a living organism that grows a ring at every milestone.">
+<meta property="og:image" content="https://sol-1.netlify.app/assets/screens/showcase.webp">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/rubik-wet-paint.ttf" as="font" type="font/ttf" crossorigin>
 <style>
-  :root{--bg:#0b1020;--card:#141a33;--line:rgba(255,255,255,.08);--text:#eef1ff;--muted:#9aa3c7;--accent:#8fb0ff;--accent-strong:#5b7cff}
-  *{box-sizing:border-box}
-  html{background:var(--bg)}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;padding:calc(env(safe-area-inset-top) + 24px) 20px 64px;max-width:620px;margin-inline:auto}
-  h1{font-size:44px;letter-spacing:-.03em;margin:8px 0 0}
-  .tag{color:var(--muted);font-size:18px;margin:4px 0 24px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px}
-  h2{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
-  ol,ul{padding-left:20px;margin:8px 0 0}
-  li{margin:6px 0}
-  a{color:var(--accent)}
-  .btn{display:inline-block;background:var(--accent-strong);color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:14px;margin:8px 8px 4px 0}
-  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
-  .big{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1;margin:6px 0 0}
-  .big small{font-size:20px;color:var(--muted);font-weight:500;letter-spacing:0;margin-left:8px}
-  .muted{color:var(--muted);font-size:14px}
-  b{font-weight:600}
-  .frames{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-  .frames figure{flex:0 0 220px;margin:0;scroll-snap-align:start}
-  .frames img{width:100%;height:auto;display:block;border-radius:22px;background:#fff}
-  .frames figcaption{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.4}
-  .frames figcaption b{color:var(--text);display:block;margin-bottom:2px}
+  @font-face { font-family: SolWet; src: url(assets/fonts/rubik-wet-paint.ttf); font-display: swap; }
+  @font-face { font-family: SolElite; src: url(assets/fonts/special-elite.ttf); font-display: swap; }
+  @font-face { font-family: SolMarker; src: url(assets/fonts/permanent-marker.ttf); font-display: swap; }
+  @font-face { font-family: SolAnton; src: url(assets/fonts/anton.ttf); font-display: swap; }
+  :root {
+    --soil: #0b0e09; --humus: #151b0f; --moss: #4a6b2a; --bone: #efe9d6; --bone-dim: #b9b39f;
+    --magenta: #ff2d87; --lime: #bdff2e; --biolume: #2ef2d0; --amber: #ffb224; --violet: #b07cff;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--soil); scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; color: var(--bone); font-family: SolElite, "Courier New", monospace; line-height: 1.6; font-size: 16px; }
+  #soil { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  a { color: var(--lime); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  section { padding: 56px 0 8px; }
+  h1, h2, h3 { font-weight: normal; margin: 0; }
+  h2 { font-family: SolAnton, Impact, sans-serif; font-size: clamp(30px, 6vw, 44px); letter-spacing: 1.5px; line-height: 1.1; color: var(--bone); }
+  h2 .tilt { display: inline-block; transform: rotate(-1.5deg); background: var(--magenta); color: var(--bone); padding: 2px 12px; }
+  .scrawl { font-family: SolMarker, cursive; color: var(--magenta); font-size: clamp(18px, 3.4vw, 24px); transform: rotate(-1.5deg); display: inline-block; }
+  .muted { color: var(--bone-dim); }
+
+  /* masthead */
+  header { padding: 34px 0 0; }
+  .ransom { display: inline-flex; flex-wrap: wrap; align-items: center; }
+  .ransom span { display: inline-block; text-align: center; }
+  .mast .ransom { transform: rotate(-2deg); }
+  .mast .scrawl { margin: 10px 0 0 8px; font-size: clamp(20px, 4.4vw, 30px); }
+  .lede { max-width: 640px; margin: 22px 0 0; font-size: clamp(16px, 2.6vw, 19px); }
+  .lede b { color: var(--lime); font-weight: normal; }
+
+  /* stickers */
+  .sticker { display: inline-block; text-decoration: none; filter: drop-shadow(5px 5px 0 var(--sh, var(--magenta))); transform: rotate(var(--rot, -2deg)); transition: transform .15s; }
+  .sticker:hover, .sticker:focus-visible { transform: rotate(var(--rot, -2deg)) translate(-2px, -2px); }
+  .sticker > span { display: block; font-family: SolAnton, Impact, sans-serif; letter-spacing: 1.5px; font-size: var(--fs, 20px); padding: 12px 22px;
+                    background: var(--bg, var(--lime)); color: var(--fg, var(--soil));
+                    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+  .cta { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 28px; align-items: center; }
+
+  /* paper */
+  .paper { position: relative; color: var(--soil); padding: 22px 24px; }
+  .paper canvas { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; }
+  .paper h3 { font-family: SolAnton, Impact, sans-serif; font-size: 26px; letter-spacing: 1px; margin: 0 0 8px; }
+  .paper p { margin: 0 0 10px; font-size: 15px; }
+  .paper ol { margin: 8px 0 0; padding-left: 22px; font-size: 15px; }
+  .paper li { margin: 6px 0; }
+  .paper a { color: var(--magenta); }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 36px; align-items: center; margin-top: 10px; }
+  .hero canvas#org { width: 100%; max-width: 400px; height: auto; display: block; }
+  .controls { display: grid; gap: 14px; }
+  .controls label { font-family: SolAnton, Impact, sans-serif; letter-spacing: 1px; font-size: 18px; display: block; margin-bottom: 4px; }
+  .controls input[type=text] { width: 100%; background: var(--bone); color: var(--soil); border: 0; padding: 10px 12px; font: 16px SolElite, monospace;
+                               clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+  .controls input[type=range] { width: 100%; accent-color: var(--magenta); height: 28px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 10px; }
+  .quick button { font: 14px SolAnton, Impact, sans-serif; letter-spacing: 1px; background: transparent; color: var(--bone); border: 2px solid var(--bone); padding: 6px 12px; cursor: pointer; }
+  .quick button:hover, .quick button:focus-visible { background: var(--bone); color: var(--soil); }
+  .readout { font-size: 15px; min-height: 3.2em; }
+  .readout b { color: var(--magenta); font-weight: normal; }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--magenta); outline-offset: 3px; }
+
+  /* screens gallery */
+  .gallery { display: flex; gap: 26px; overflow-x: auto; padding: 14px 4px 22px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+  .shot { flex: 0 0 min(300px, 78vw); scroll-snap-align: start; margin: 0; }
+  .shot img { width: 100%; height: auto; display: block; }
+  .shot figcaption { margin-top: 12px; font-size: 14px; color: var(--bone-dim); line-height: 1.5; }
+  .shot figcaption b { display: block; font: 22px SolAnton, Impact, sans-serif; letter-spacing: 1px; color: var(--lime); }
+
+  /* manifesto */
+  .manifesto { font-family: SolAnton, Impact, sans-serif; font-size: clamp(34px, 8.5vw, 84px); line-height: 1.02; letter-spacing: 1px; text-transform: uppercase; margin: 0; }
+  .manifesto span { display: block; }
+  .manifesto .x { color: var(--magenta); }
+  .manifesto .y { color: var(--lime); }
+
+  footer { padding: 70px 0 60px; font-size: 13px; color: var(--bone-dim); }
+  footer .ransom { margin-bottom: 14px; }
+  footer a { color: var(--bone); }
+
+  @media (max-width: 800px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero canvas#org { margin: 0 auto; }
+  }
 </style>
 </head>
 <body>
-<h1>Sol-1</h1>
-<p class="tag">Sol-1 stands for day one. Then day two.</p>
+<canvas id="soil" aria-hidden="true"></canvas>
 
-<div class="card">
-  <h2>What it is</h2>
-  <p>A sobriety and habit tracker for Android with a widget that lives on your Pixel lock screen and home screen. The count updates itself, every day, without opening the app.</p>
-  <div class="big">47<small>days</small></div>
-  <p class="muted">“Days since” counters with logged resets, daily habits with a check-in button right on the widget, and milestones from day 1 to year 10.</p>
-</div>
-
-<div class="card">
-  <h2>How it works</h2>
-  <div class="frames">
-    <figure>
-      <img src="docs/wireframes/01-app-home.svg" alt="1 · Add trackers. Days-since counters and daily habits live in the app." loading="lazy" width="362" height="762">
-      <figcaption><b>1 · Add trackers</b><br>Days-since counters and daily habits live in the app.</figcaption>
-    </figure>
-    <figure>
-      <img src="docs/wireframes/02-add-tracker.svg" alt="2 · Set day one. Pick the moment you decided. Hours count up from there." loading="lazy" width="362" height="762">
-      <figcaption><b>2 · Set day one</b><br>Pick the moment you decided. Hours count up from there.</figcaption>
-    </figure>
-    <figure>
-      <img src="docs/wireframes/03-lock-screen.svg" alt="3 · Lock screen widget. Swipe from the clock, tap Add, choose Sol-1." loading="lazy" width="362" height="762">
-      <figcaption><b>3 · Lock screen widget</b><br>Swipe from the clock, tap Add, choose Sol-1.</figcaption>
-    </figure>
-    <figure>
-      <img src="docs/wireframes/04-widget-picker.svg" alt="4 · Choose what it shows. Each widget can follow a different tracker." loading="lazy" width="362" height="762">
-      <figcaption><b>4 · Choose what it shows</b><br>Each widget can follow a different tracker.</figcaption>
-    </figure>
-    <figure>
-      <img src="docs/wireframes/05-home-screen.svg" alt="5 · Home screen too. Same widget, any size. Tap to open, long-press to change." loading="lazy" width="362" height="762">
-      <figcaption><b>5 · Home screen too</b><br>Same widget, any size. Tap to open, long-press to change.</figcaption>
-    </figure>
+<header class="wrap mast">
+  <h1 aria-label="Sol-1">
+    <span class="ransom" id="logo" data-text="Sol-1" data-seed="7" data-size="64" aria-hidden="true"></span>
+  </h1>
+  <div class="scrawl">stands for day one.</div>
+  <p class="lede">A sobriety and habit tracker for <b>Android</b> where every streak is a <b>living thing</b>. It grows a ring at every milestone, drips numbers onto your <b>lock screen</b>, and starts again from day one when you need it to. No account. No cloud. No judgement.</p>
+  <div class="cta">
+    <a class="sticker" href="https://github.com/ThatMrE/Sol-1/releases/latest/download/sol-1.apk" style="--rot:-3deg"><span>DOWNLOAD THE APK</span></a>
+    <a class="sticker" href="#how" style="--rot:2deg;--sh:var(--lime)"><span style="--bg:var(--bone);--fs:16px">SEE HOW IT WORKS</span></a>
   </div>
-</div>
+</header>
 
-<div class="card">
-  <h2>Get the app</h2>
-  <a class="btn" href="https://github.com/ThatMrE/Sol-1/releases/latest">Download APK</a>
-  <a class="btn ghost" href="https://github.com/ThatMrE/Sol-1">Source on GitHub</a>
-  <ol>
-    <li>Open the release on your phone and download <b>sol-1.apk</b>.</li>
-    <li>Open the file. Allow installs from your browser when Android asks.</li>
-    <li>Open Sol-1 and add your first tracker.</li>
-  </ol>
-</div>
+<main class="wrap">
+  <section aria-labelledby="grow">
+    <h2 id="grow">WATCH ONE <span class="tilt">GROW</span></h2>
+    <p class="muted" style="margin:10px 0 24px">This is the real artwork the app draws. Type a name, drag the days. Every name grows its own organism.</p>
+    <div class="hero">
+      <canvas id="org" width="400" height="496" role="img" aria-label="An organism with growth rings, drawn for the tracker below"></canvas>
+      <div class="controls">
+        <div><label for="name">NAME IT</label><input id="name" type="text" value="Sober" maxlength="16" autocomplete="off" spellcheck="false"></div>
+        <div><label for="days">DAYS: <span id="dayslabel">47</span></label><input id="days" type="range" min="0" max="400" value="47"></div>
+        <div class="quick" role="group" aria-label="Jump to a day count">
+          <button type="button" data-d="0">DAY ONE</button><button type="button" data-d="7">7</button><button type="button" data-d="30">30</button>
+          <button type="button" data-d="90">90</button><button type="button" data-d="365">365</button>
+        </div>
+        <div class="paper" id="readpaper"><div class="readout" id="readout"></div></div>
+      </div>
+    </div>
+  </section>
 
-<div class="card">
-  <h2>Put it on the lock screen</h2>
-  <ol>
-    <li><b>Settings → Display &amp; touch → Lock screen</b> → turn on <b>Widgets on lock screen</b> (Android 16 QPR2 or later).</li>
-    <li>Lock the phone, swipe to the widget page, tap <b>Add</b>, and choose <b>Sol-1</b>.</li>
-    <li>Long-press the widget to pick which tracker it shows. Add more than one if you like.</li>
-  </ol>
-  <p class="muted">The same widget goes on the home screen: long-press the home screen → Widgets → Sol-1.</p>
-</div>
+  <section id="how" aria-labelledby="how-h">
+    <h2 id="how-h">HOW IT <span class="tilt">WORKS</span></h2>
+    <p class="muted" style="margin:10px 0 0">Five steps from nothing to a number on your lock screen. Swipe through.</p>
+    <div class="gallery" tabindex="0" aria-label="Five screens showing how Sol-1 works">
+      <figure class="shot"><img src="assets/screens/01-plant.webp" width="454" height="911" loading="lazy" alt="The Sol-1 app with two trackers: Sober at 47 days with six rings, and Gym on a four day streak."><figcaption><b>1 · PLANT A TRACKER</b>Each tracker is an organism. It grows a ring at every milestone and a magenta arc while the next one grows.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/02-set-day-one.webp" width="454" height="911" loading="lazy" alt="The plant a tracker dialog on a torn sheet of paper, with a name field and a start date."><figcaption><b>2 · SET DAY ONE</b>Pick the moment you decided. Hours count up from there, so day one starts counting right away.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/03-lock-screen.webp" width="454" height="911" loading="lazy" alt="An Android lock screen with two Sol-1 widgets: Sober at 47 days and Gym with a Water it button."><figcaption><b>3 · ON THE LOCK SCREEN</b>Swipe to the widget page, tap Add, pick Sol-1. The count updates itself every day.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/04-pick-tracker.webp" width="454" height="911" loading="lazy" alt="A list of four trackers to choose from for a widget."><figcaption><b>4 · CHOOSE WHAT IT SHOWS</b>Each widget follows its own tracker. Put one on for every thing you are growing.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/05-home-screen.webp" width="454" height="911" loading="lazy" alt="An Android home screen with a wide Sol-1 widget for No nicotine at nine days."><figcaption><b>5 · HOME SCREEN TOO</b>The same widget in any size, on any page. Resize it and the organism reflows.</figcaption></figure>
+    </div>
+  </section>
 
-<div class="card">
-  <h2>Private by design</h2>
-  <p class="muted">No account, no network, no analytics. Your trackers live only on your phone. The app asks for one permission: to re-arm its midnight refresh after a reboot.</p>
-</div>
+  <section aria-labelledby="get">
+    <h2 id="get">GET <span class="tilt">IT</span></h2>
+    <div class="paper" id="getpaper" style="margin-top:24px">
+      <h3>INSTALL ON A PIXEL</h3>
+      <ol>
+        <li>Open this page on your phone and tap <a href="https://github.com/ThatMrE/Sol-1/releases/latest/download/sol-1.apk">Download the APK</a>.</li>
+        <li>Open the file. If Android says Chrome can't install apps, tap Settings and allow it for this one install.</li>
+        <li>If Play Protect warns about an unrecognized app, tap More details, then Install anyway. The build is signed with a debug key.</li>
+        <li>Open Sol-1 and plant your first tracker.</li>
+      </ol>
+      <h3 style="margin-top:20px">PUT IT ON THE LOCK SCREEN</h3>
+      <ol>
+        <li>Settings, Display &amp; touch, Lock screen, then turn on <b>Widgets on lock screen</b>.</li>
+        <li>Lock the phone, swipe to the widget page, tap Add, and choose Sol-1.</li>
+        <li>Long-press the widget to pick which tracker it shows. The same widget works on the home screen.</li>
+      </ol>
+    </div>
+    <p class="muted" style="margin-top:18px"><a href="https://github.com/ThatMrE/Sol-1/releases">All releases</a> · <a href="https://github.com/ThatMrE/Sol-1">Source on GitHub</a></p>
+  </section>
 
+  <section aria-label="Privacy">
+    <p class="manifesto"><span>No account.</span><span class="x">No cloud.</span><span class="y">No tracking.</span></p>
+    <p class="scrawl" style="margin-top:14px">your streak lives on your phone. that's it.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="ransom" id="foot" data-text="Day one. Again." data-seed="11" data-size="22" aria-hidden="true"></div>
+  <div>Sol-1 is open source. Built DIY. Fonts: Rubik Wet Paint and Anton (SIL OFL), Special Elite and Permanent Marker (Apache 2.0).</div>
+</footer>
+
+<script src="assets/organism.js"></script>
 <script>
-  // Retire the old web app's service worker on devices that still have it.
-  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
+(async function () {
+  var A = Sol1Art;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  // retire the old web app's service worker on devices that still have it
+  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); });
+
+  await Promise.all(['SolWet', 'SolElite', 'SolMarker', 'SolAnton'].map(function (f) { return document.fonts.load('40px ' + f); }));
+
+  // ---------- soil ----------
+  var soil = document.getElementById('soil');
+  function paintSoil() {
+    var w = window.innerWidth, h = window.innerHeight;
+    soil.width = Math.round(w * DPR); soil.height = Math.round(h * DPR);
+    var x = soil.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0);
+    A.drawSoil(x, w, h, 5);
+  }
+  paintSoil();
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(paintSoil, 200); });
+
+  // ---------- ransom lettering as real text ----------
+  function ransom(el) {
+    var text = el.dataset.text, sp = +el.dataset.seed, size = +el.dataset.size;
+    var r = A.rng(sp);
+    var fams = [A.FONTS.heavy, A.FONTS.body, A.FONTS.marker, A.FONTS.heavy];
+    var bgs = ['#efe9d6', A.COLORS.species[sp & 3], '#ff2d87', '#0b0e09'];
+    var fgs = ['#0b0e09', '#0b0e09', '#efe9d6', '#efe9d6'];
+    el.textContent = '';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i].toUpperCase(), s = document.createElement('span');
+      if (ch === ' ') { s.style.width = size * 0.35 + 'px'; el.appendChild(s); continue; }
+      var fi = Math.floor(r() * 4), bi = Math.floor(r() * 4);
+      var sz = size * (0.86 + r() * 0.3), rot = (r() - 0.5) * 0.2, lift = (r() - 0.5) * size * 0.12;
+      s.textContent = ch;
+      s.style.cssText = 'font-family:' + fams[fi] + ';font-size:' + sz + 'px;background:' + bgs[bi] + ';color:' + fgs[bi] +
+        ';padding:0 ' + size * 0.17 + 'px;margin-right:' + size * 0.05 + 'px;height:' + size * 1.28 + 'px;display:inline-flex;align-items:center;' +
+        'transform:translateY(' + lift + 'px) rotate(' + rot + 'rad);' + (bi === 3 ? 'outline:1.5px solid #efe9d6;outline-offset:-1.5px;' : '');
+      el.appendChild(s);
+    }
+  }
+  function sizeRansom() {
+    var logo = document.getElementById('logo');
+    logo.dataset.size = Math.max(40, Math.min(84, window.innerWidth * 0.17));
+    ransom(logo);
+  }
+  sizeRansom(); ransom(document.getElementById('foot'));
+  var lw = window.innerWidth; window.addEventListener('resize', function () { if (window.innerWidth !== lw) { lw = window.innerWidth; sizeRansom(); } });
+
+  // ---------- torn paper behind .paper blocks ----------
+  function paintPaper(el) {
+    var c = el.querySelector(':scope > canvas');
+    if (!c) { c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); el.prepend(c); }
+    var w = el.offsetWidth, h = el.offsetHeight;
+    c.width = Math.round((w + 6) * DPR); c.height = Math.round((h + 6) * DPR);
+    c.style.width = (w + 6) + 'px'; c.style.height = (h + 6) + 'px';
+    var x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0);
+    A.drawPaper(x, 0, 0, w, h, 21 + el.offsetHeight % 7);
+  }
+  var papers = document.querySelectorAll('.paper');
+  if ('ResizeObserver' in window) {
+    var ro = new ResizeObserver(function (es) { es.forEach(function (e) { paintPaper(e.target); }); });
+    papers.forEach(function (p) { ro.observe(p); });
+  } else { papers.forEach(paintPaper); }
+
+  // ---------- the living demo ----------
+  var org = document.getElementById('org');
+  var nameEl = document.getElementById('name'), daysEl = document.getElementById('days');
+  var dayslabel = document.getElementById('dayslabel'), readout = document.getElementById('readout');
+  var cssW = 400, scale = 1;
+  var bg = null, bgKey = '';
+  var phase = 0, visible = true;
+
+  function layout() {
+    cssW = Math.min(400, org.parentElement.clientWidth || 400);
+    scale = cssW / 400;
+    org.width = Math.round(400 * DPR * scale); org.height = Math.round(496 * DPR * scale);
+    org.style.width = cssW + 'px'; org.style.height = (496 * scale) + 'px';
+    bgKey = '';
+  }
+
+  function seedOf() { return A.hash((nameEl.value || 'Sol-1').trim() || 'Sol-1'); }
+
+  function drawBg(seed, color) {
+    var c = document.createElement('canvas');
+    c.width = Math.round(400 * DPR * scale); c.height = Math.round(496 * DPR * scale);
+    var x = c.getContext('2d'); x.setTransform(DPR * scale, 0, 0, DPR * scale, 0, 0);
+    x.translate(8, 14);
+    A.drawCardBg(x, 12, 18, 346, 428, { seed: seed, color: color, radius: 28 });
+    A.drawTape(x, 34, 24, 64, 20, -0.6, seed + 3);
+    A.drawTape(x, 340, 26, 64, 20, 0.55, seed + 4);
+    return c;
+  }
+
+  function render() {
+    var days = +daysEl.value, seed = seedOf(), color = A.speciesFor(seed);
+    var key = seed + ':' + scale + ':' + DPR;
+    if (bgKey !== key) { bg = drawBg(seed, color); bgKey = key; }
+    var x = org.getContext('2d');
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, org.width, org.height);
+    x.drawImage(bg, 0, 0);
+    x.setTransform(DPR * scale, 0, 0, DPR * scale, 0, 0);
+    x.translate(8, 14);
+    var m = A.milestone(days);
+    A.drawHero(x, 185, 218, { seed: seed, color: color, R: 136, number: days > 0 ? String(days) : '0', unit: days > 0 ? (days === 1 ? 'day' : 'days') : 'hours',
+      rings: A.ringsFor(days), progress: m.progress, detail: 1, phase: phase });
+    A.drawRansom(x, (nameEl.value || 'Sol-1').trim() || 'Sol-1', 34, 58, 22, seed, 230);
+    A.drawSticker(x, A.stageFor(days), 292, 322, 15, 0.09, '#efe9d6', '#0b0e09', A.FONTS.marker, '#ff2d87');
+    A.drawPaper(x, 28, 352, 314, 84, seed + 1);
+    x.fillStyle = '#0b0e09'; x.font = '12px ' + A.FONTS.body; x.textAlign = 'left';
+    x.fillText((days > 0 ? days + (days === 1 ? ' DAY' : ' DAYS') : '0 DAYS 0H') + ' SINCE DAY ONE', 44, 378);
+    x.fillText('NEXT: ' + m.next + ' DAYS · ' + m.toGo + ' TO GO', 44, 397);
+    x.fillText('RINGS GROWN: ' + A.ringsFor(days) + ' · STAGE: ' + A.stageFor(days), 44, 416);
+  }
+
+  function describe() {
+    var days = +daysEl.value, m = A.milestone(days);
+    dayslabel.textContent = days;
+    readout.innerHTML = '<b>' + A.stageFor(days) + '</b>. ' + A.ringsFor(days) + (A.ringsFor(days) === 1 ? ' ring' : ' rings') + ' grown. ' +
+      'Next ring at <b>' + m.next + ' days</b>, ' + m.toGo + ' to go.';
+    org.setAttribute('aria-label', (nameEl.value || 'Sol-1') + ': ' + days + ' days, stage ' + A.stageFor(days).toLowerCase() + ', ' + A.ringsFor(days) + ' rings.');
+  }
+
+  function update() { describe(); render(); }
+  nameEl.addEventListener('input', update);
+  daysEl.addEventListener('input', update);
+  document.querySelectorAll('.quick button').forEach(function (b) {
+    b.addEventListener('click', function () { daysEl.value = b.dataset.d; update(); });
+  });
+  window.addEventListener('resize', function () { var old = cssW; layout(); if (cssW !== old) update(); });
+  layout(); update();
+
+  // breathe, slowly, only while on screen and only if motion is welcome
+  if (!reduce) {
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(org);
+    var last = 0;
+    (function loop(t) {
+      requestAnimationFrame(loop);
+      if (!visible || document.hidden || t - last < 40) return;
+      last = t; phase = (t / 6400) % 1; render();
+    })(0);
+  }
+})();
 </script>
 </body>
 </html>

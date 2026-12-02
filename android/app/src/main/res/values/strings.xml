@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sol-1</string>
-    <string name="widget_label">Sol-1 streak</string>
-    <string name="widget_description">Your day count, on the lock screen and home screen.</string>
+    <string name="widget_label">Sol-1 organism</string>
+    <string name="widget_description">Your streak as a living thing: rings grow with every milestone. On the lock screen and home screen.</string>
 </resources>
