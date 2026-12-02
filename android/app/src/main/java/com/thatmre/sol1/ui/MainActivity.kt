@@ -2,9 +2,11 @@ package com.thatmre.sol1.ui
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,35 +17,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,13 +46,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.thatmre.sol1.data.Repo
-import com.thatmre.sol1.data.Stats
 import com.thatmre.sol1.data.Tracker
 import com.thatmre.sol1.data.TrackerType
 import com.thatmre.sol1.data.plural
@@ -80,7 +70,10 @@ import java.time.format.DateTimeFormatter
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+        )
         setContent {
             Sol1Theme { Sol1App() }
         }
@@ -88,17 +81,16 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val dateFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy")
 private val dateTimeFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy HH:mm")
 
 private fun Long.toLocalDateTime(): LocalDateTime =
     Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault()).toLocalDateTime()
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Sol1App() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val pen = rememberPen()
     val trackers by Repo.flow(context).collectAsState(initial = emptyList())
 
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -114,51 +106,53 @@ fun Sol1App() {
     var slipping by remember { mutableStateOf<Tracker?>(null) }
     var deleting by remember { mutableStateOf<Tracker?>(null) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(title = {
-                Column {
-                    Text("Sol-1", fontWeight = FontWeight.Bold)
-                    Text(
-                        "Day one. Then day two.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    Box(Modifier.fillMaxSize().soilBackground(pen)) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            contentColor = Sol.Bone,
+            floatingActionButton = {
+                Sticker(
+                    text = "+ PLANT DAY ONE",
+                    onClick = { showAdd = true },
+                    background = Sol.Lime,
+                    shadow = Sol.Magenta,
+                    tilt = -3f,
+                    fontSize = 20,
+                    modifier = Modifier.padding(end = 6.dp, bottom = 6.dp),
+                )
+            },
+        ) { padding ->
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 12.dp,
+                    top = padding.calculateTopPadding() + 12.dp,
+                    bottom = padding.calculateBottomPadding() + 120.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(22.dp),
+            ) {
+                item { Masthead() }
+                if (trackers.isEmpty()) {
+                    item { EmptyPatch() }
+                }
+                items(trackers, key = { it.id }) { t ->
+                    TrackerCard(
+                        tracker = t,
+                        now = now,
+                        onCheckIn = {
+                            scope.launch {
+                                Repo.toggleToday(context, t.id)
+                                Refresh.updateWidgets(context)
+                            }
+                        },
+                        onSlip = { slipping = t },
+                        onEdit = { editing = t },
+                        onDelete = { deleting = t },
                     )
                 }
-            })
-        },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { showAdd = true },
-                icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Add tracker") },
-            )
-        },
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (trackers.isEmpty()) {
-                item { EmptyState() }
+                item { HowTo() }
             }
-            items(trackers, key = { it.id }) { t ->
-                TrackerCard(
-                    tracker = t,
-                    now = now,
-                    onCheckIn = {
-                        scope.launch {
-                            Repo.toggleToday(context, t.id)
-                            Refresh.updateWidgets(context)
-                        }
-                    },
-                    onSlip = { slipping = t },
-                    onEdit = { editing = t },
-                    onDelete = { deleting = t },
-                )
-            }
-            item { WidgetHelp() }
         }
     }
 
@@ -178,168 +172,84 @@ fun Sol1App() {
     }
 
     slipping?.let { t ->
-        AlertDialog(
-            onDismissRequest = { slipping = null },
-            title = { Text("Reset the count?") },
-            text = {
-                val s = t.stats(now)
+        val s = t.stats(now)
+        PaperDialog(
+            onDismiss = { slipping = null },
+            title = "BACK TO DAY ONE?",
+            content = {
                 Text(
-                    "“${t.name}” is at ${plural(s.days, "day")}, ${s.hours}h. This logs a reset and " +
-                        "starts the count again from right now.\n\nA reset isn't a failure, it's a data point. " +
-                        "Your longest streak and total days are kept.",
+                    "“${t.name}” is at ${plural(s.days, "day")}, ${s.hours}h. A slip isn't failure, it's compost. " +
+                        "Your longest streak and total days stay. Day one grows again from right now.",
+                    style = PaperText,
                 )
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    scope.launch {
-                        Repo.slip(context, t.id)
-                        Refresh.updateWidgets(context)
-                    }
-                    slipping = null
-                }) { Text("Reset to now") }
+            actions = {
+                TextButton(onClick = { slipping = null }) {
+                    Text("KEEP GROWING", color = Sol.Soil, fontFamily = EliteFamily)
+                }
+                Spacer(Modifier.width(8.dp))
+                Sticker(
+                    "PLANT AGAIN",
+                    onClick = {
+                        scope.launch {
+                            Repo.slip(context, t.id)
+                            Refresh.updateWidgets(context)
+                        }
+                        slipping = null
+                    },
+                    background = Sol.Magenta,
+                    foreground = Sol.Bone,
+                    shadow = Sol.Soil,
+                )
             },
-            dismissButton = { TextButton(onClick = { slipping = null }) { Text("Keep going") } },
         )
     }
 
     deleting?.let { t ->
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text("Delete “${t.name}”?") },
-            text = { Text("Its history goes with it. Widgets showing it fall back to your first tracker.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    scope.launch {
-                        Repo.delete(context, t.id)
-                        Refresh.updateWidgets(context)
-                    }
-                    deleting = null
-                }) { Text("Delete") }
+        PaperDialog(
+            onDismiss = { deleting = null },
+            title = "PULL IT UP?",
+            content = {
+                Text(
+                    "“${t.name}” and its history go with it. Widgets showing it fall back to your first tracker.",
+                    style = PaperText,
+                )
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } },
-        )
-    }
-}
-
-@Composable
-private fun EmptyState() {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("No trackers yet.", fontWeight = FontWeight.SemiBold)
-            Text(
-                "Add a “days since” counter for sobriety, or a daily habit you want to keep.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun WidgetHelp() {
-    Column(Modifier.padding(top = 8.dp)) {
-        Text("Put it on your lock screen", style = MaterialTheme.typography.titleSmall)
-        Text(
-            "Settings → Display & touch → Lock screen → turn on Widgets on lock screen. " +
-                "Then swipe to the widget page on the lock screen, tap Add, and pick Sol-1. " +
-                "Long-press the widget to change which tracker it shows. " +
-                "The same widget works on the home screen.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
-        )
-    }
-}
-
-@Composable
-private fun TrackerCard(
-    tracker: Tracker,
-    now: Long,
-    onCheckIn: () -> Unit,
-    onSlip: () -> Unit,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    val s: Stats = tracker.stats(now)
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(18.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    tracker.name.uppercase(),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                )
-                IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Edit") }
-                IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = "Delete") }
-            }
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    s.number.toString(),
-                    fontSize = 64.sp,
-                    fontWeight = FontWeight.Bold,
-                    lineHeight = 68.sp,
-                )
-                Text(
-                    s.unit,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 8.dp, bottom = 12.dp),
-                )
-            }
-            val live = if (s.kind == TrackerType.COUNT) {
-                val started = tracker.start.toLocalDateTime().format(dateFmt)
-                "${plural(s.days, "day")}, ${s.hours}h ${"%02d".format(s.mins)}m ${"%02d".format(s.secs)}s · since $started"
-            } else if (s.doneToday) "Checked in today ✓" else "Not checked in yet today"
-            Text(live, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-            LinearProgressIndicator(
-                progress = { s.milestone.progress },
-                modifier = Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 6.dp),
-            )
-            Text(
-                "Next milestone: ${s.milestone.next} days · ${plural(s.milestone.toGo, "day")} to go",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Stat("Longest", s.longest)
-                Stat("Total", s.total)
-                if (s.kind == TrackerType.COUNT) Stat("Resets", s.resets)
-            }
-            if (s.kind == TrackerType.HABIT) HabitGrid(s.grid)
-
-            Spacer(Modifier.height(14.dp))
-            if (s.kind == TrackerType.HABIT) {
-                if (s.doneToday) OutlinedButton(onClick = onCheckIn) { Text("Undo today") }
-                else Button(onClick = onCheckIn) { Text("Check in today") }
-            } else {
-                FilledTonalButton(onClick = onSlip) { Text("I slipped") }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Stat(label: String, value: Int) {
-    Row {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(" $value", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
-    }
-}
-
-@Composable
-private fun HabitGrid(grid: List<Boolean>) {
-    val on = MaterialTheme.colorScheme.primary
-    val off = MaterialTheme.colorScheme.surfaceVariant
-    Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        grid.chunked(14).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                row.forEach { done ->
-                    Box(Modifier.size(14.dp).background(if (done) on else off, CircleShape))
+            actions = {
+                TextButton(onClick = { deleting = null }) {
+                    Text("KEEP IT", color = Sol.Soil, fontFamily = EliteFamily)
                 }
-            }
-        }
+                Spacer(Modifier.width(8.dp))
+                Sticker(
+                    "PULL IT",
+                    onClick = {
+                        scope.launch {
+                            Repo.delete(context, t.id)
+                            Refresh.updateWidgets(context)
+                        }
+                        deleting = null
+                    },
+                    background = Sol.Magenta,
+                    foreground = Sol.Bone,
+                    shadow = Sol.Soil,
+                )
+            },
+        )
+    }
+}
+
+/** The zine masthead. */
+@Composable
+private fun Masthead() {
+    Column(Modifier.padding(top = 10.dp, bottom = 2.dp)) {
+        RansomLabel("SOL-1", seed = 7, size = 46.dp, tilt = -2f)
+        Text(
+            "DAY ONE. THEN DAY TWO.",
+            color = Sol.Magenta,
+            fontFamily = MarkerFamily,
+            fontSize = 19.sp,
+            modifier = Modifier.padding(start = 6.dp, top = 6.dp).rotate(-1.5f),
+        )
     }
 }
 
@@ -356,53 +266,76 @@ private fun TrackerDialog(existing: Tracker?, onDismiss: () -> Unit, onSave: (Tr
     }
     var showDate by remember { mutableStateOf(false) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(if (existing == null) "New tracker" else "Edit tracker") },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(40) },
-                    label = { Text("Name") },
-                    placeholder = { Text("Sober, No nicotine, Gym, Read…") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    modifier = Modifier.fillMaxWidth(),
+    PaperDialog(
+        onDismiss = onDismiss,
+        title = if (existing == null) "PLANT A TRACKER" else "EDIT TRACKER",
+        content = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(40) },
+                label = { Text("Name") },
+                placeholder = { Text("Sober, No nicotine, Gym, Read…") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                modifier = Modifier.fillMaxWidth(),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Sol.Soil,
+                    unfocusedTextColor = Sol.Soil,
+                    focusedBorderColor = Sol.Soil,
+                    unfocusedBorderColor = Sol.Soil.copy(alpha = 0.55f),
+                    focusedLabelColor = Sol.Soil,
+                    unfocusedLabelColor = Sol.Soil.copy(alpha = 0.6f),
+                    cursorColor = Sol.Magenta,
+                    focusedPlaceholderColor = Sol.Soil.copy(alpha = 0.45f),
+                    unfocusedPlaceholderColor = Sol.Soil.copy(alpha = 0.45f),
+                ),
+            )
+            if (existing == null) {
+                Spacer(Modifier.height(10.dp))
+                TypeChoice("DAYS SINCE", type == TrackerType.COUNT) { type = TrackerType.COUNT }
+                TypeChoice("DAILY HABIT", type == TrackerType.HABIT) { type = TrackerType.HABIT }
+            }
+            if (type == TrackerType.COUNT) {
+                Spacer(Modifier.height(10.dp))
+                Text("COUNTING FROM", style = PaperText)
+                OutlinedButton(
+                    onClick = { showDate = true },
+                    modifier = Modifier.padding(top = 4.dp),
+                    border = BorderStroke(1.5.dp, Sol.Soil),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Sol.Soil),
+                ) {
+                    Text(start.format(dateTimeFmt), fontFamily = EliteFamily)
+                }
+                Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = { start = LocalDateTime.now() }) {
+                        Text("NOW", color = Sol.Magenta, fontFamily = EliteFamily)
+                    }
+                    TextButton(onClick = { start = start.with(LocalTime.MIDNIGHT) }) {
+                        Text("MIDNIGHT THAT DAY", color = Sol.Magenta, fontFamily = EliteFamily)
+                    }
+                }
+                Text(
+                    "Your last drink, last cigarette, or the moment you decided. Days and hours count up from here.",
+                    style = PaperText,
                 )
-                if (existing == null) {
-                    Spacer(Modifier.height(12.dp))
-                    TypeChoice("Days since", type == TrackerType.COUNT) { type = TrackerType.COUNT }
-                    TypeChoice("Daily habit", type == TrackerType.HABIT) { type = TrackerType.HABIT }
-                }
-                if (type == TrackerType.COUNT) {
-                    Spacer(Modifier.height(12.dp))
-                    Text("Counting from", style = MaterialTheme.typography.labelMedium)
-                    OutlinedButton(onClick = { showDate = true }, modifier = Modifier.padding(top = 4.dp)) {
-                        Text(start.format(dateTimeFmt))
-                    }
-                    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { start = LocalDateTime.now() }) { Text("Now") }
-                        TextButton(onClick = { start = start.with(LocalTime.MIDNIGHT) }) { Text("Midnight that day") }
-                    }
-                    Text(
-                        "Your last drink, last cigarette, or the moment you decided. Days and hours count up from here.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        "Tap “Check in” each day you do it. Miss a day and the streak restarts; your history is kept.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+            } else {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    "Tap “Water it” each day you do it. Miss a day and the streak restarts; your history is kept.",
+                    style = PaperText,
+                )
             }
         },
-        confirmButton = {
-            TextButton(
+        actions = {
+            TextButton(onClick = onDismiss) {
+                Text("NEVERMIND", color = Sol.Soil, fontFamily = EliteFamily)
+            }
+            Spacer(Modifier.width(8.dp))
+            Sticker(
+                text = if (existing == null) "PLANT IT" else "SAVE",
                 enabled = name.isNotBlank(),
+                background = Sol.Lime,
+                shadow = Sol.Soil,
                 onClick = {
                     val startMs = start.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
                     val t = if (existing != null) {
@@ -420,16 +353,33 @@ private fun TrackerDialog(existing: Tracker?, onDismiss: () -> Unit, onSave: (Tr
                     }
                     onSave(t)
                 },
-            ) { Text("Save") }
+            )
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 
     if (showDate) {
         val utcMidnight = start.toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
         val state = rememberDatePickerState(initialSelectedDateMillis = utcMidnight)
+        val paper = DatePickerDefaults.colors(
+            containerColor = Sol.Bone,
+            titleContentColor = Sol.Soil,
+            headlineContentColor = Sol.Soil,
+            weekdayContentColor = Sol.Soil,
+            subheadContentColor = Sol.Soil,
+            navigationContentColor = Sol.Soil,
+            yearContentColor = Sol.Soil,
+            currentYearContentColor = Sol.Magenta,
+            selectedYearContainerColor = Sol.Magenta,
+            selectedYearContentColor = Sol.Bone,
+            dayContentColor = Sol.Soil,
+            selectedDayContainerColor = Sol.Magenta,
+            selectedDayContentColor = Sol.Bone,
+            todayContentColor = Sol.Magenta,
+            todayDateBorderColor = Sol.Magenta,
+        )
         DatePickerDialog(
             onDismissRequest = { showDate = false },
+            colors = paper,
             confirmButton = {
                 TextButton(onClick = {
                     state.selectedDateMillis?.let { ms ->
@@ -437,19 +387,30 @@ private fun TrackerDialog(existing: Tracker?, onDismiss: () -> Unit, onSave: (Tr
                         start = LocalDateTime.of(date, start.toLocalTime())
                     }
                     showDate = false
-                }) { Text("OK") }
+                }) { Text("OK", color = Sol.Magenta, fontFamily = AntonFamily) }
             },
-            dismissButton = { TextButton(onClick = { showDate = false }) { Text("Cancel") } },
+            dismissButton = {
+                TextButton(onClick = { showDate = false }) {
+                    Text("CANCEL", color = Sol.Soil, fontFamily = EliteFamily)
+                }
+            },
         ) {
-            DatePicker(state = state)
+            DatePicker(state = state, colors = paper)
         }
     }
 }
 
 @Composable
 private fun TypeChoice(label: String, selected: Boolean, onSelect: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        RadioButton(selected = selected, onClick = onSelect)
-        Text(label, modifier = Modifier.width(200.dp))
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onSelect),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = onSelect,
+            colors = RadioButtonDefaults.colors(selectedColor = Sol.Magenta, unselectedColor = Sol.Soil),
+        )
+        Text(label, color = Sol.Soil, fontFamily = AntonFamily, fontSize = 18.sp, letterSpacing = 1.sp)
     }
 }

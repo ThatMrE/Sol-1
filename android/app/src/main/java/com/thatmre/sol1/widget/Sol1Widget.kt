@@ -2,12 +2,14 @@ package com.thatmre.sol1.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.glance.Button
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
-import androidx.glance.GlanceTheme
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
@@ -24,15 +26,17 @@ import androidx.glance.appwidget.updateAll
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
-import androidx.glance.layout.Column
-import androidx.glance.layout.Spacer
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
+import com.thatmre.sol1.art.stageFor
 import com.thatmre.sol1.data.Repo
 import com.thatmre.sol1.data.Tracker
 import com.thatmre.sol1.data.TrackerType
@@ -48,92 +52,79 @@ class Sol1Widget : GlanceAppWidget() {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         val tracker = Repo.trackerForWidget(context, appWidgetId)
         provideContent {
-            GlanceTheme {
-                WidgetContent(tracker)
-            }
+            WidgetContent(context, tracker)
         }
     }
 }
 
 @Composable
-private fun WidgetContent(tracker: Tracker?) {
+private fun WidgetContent(context: Context, tracker: Tracker?) {
     val size = LocalSize.current
-    val compact = size.height < 100.dp
-    Box(
-        modifier = GlanceModifier
-            .fillMaxSize()
-            .background(GlanceTheme.colors.widgetBackground)
-            .cornerRadius(24.dp)
-            .clickable(actionStartActivity<MainActivity>())
-            .padding(12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (tracker == null) {
-            Text(
-                text = "Open Sol-1 and add a tracker",
-                style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 14.sp, textAlign = TextAlign.Center),
-            )
-            return@Box
-        }
-        val s = tracker.stats()
-        Column(
-            modifier = GlanceModifier.fillMaxSize(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalAlignment = Alignment.CenterHorizontally,
+
+    if (tracker == null) {
+        Box(
+            modifier = GlanceModifier
+                .fillMaxSize()
+                .background(ColorProvider(Color(0xFF0B0E09)))
+                .cornerRadius(20.dp)
+                .clickable(actionStartActivity<MainActivity>())
+                .padding(12.dp),
+            contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = tracker.name.uppercase(),
-                maxLines = 1,
+                text = "PLANT A TRACKER IN SOL-1",
                 style = TextStyle(
-                    color = GlanceTheme.colors.onSurfaceVariant,
-                    fontSize = if (compact) 10.sp else 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.Center,
-                ),
-            )
-            Text(
-                text = s.number.toString(),
-                style = TextStyle(
-                    color = GlanceTheme.colors.onSurface,
-                    fontSize = if (compact) 34.sp else 52.sp,
+                    color = ColorProvider(Color(0xFFEFE9D6)),
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                 ),
             )
-            Text(
-                text = s.unit,
-                style = TextStyle(
-                    color = GlanceTheme.colors.onSurface,
-                    fontSize = if (compact) 11.sp else 14.sp,
-                    textAlign = TextAlign.Center,
-                ),
+        }
+        return
+    }
+
+    val s = tracker.stats()
+    val bitmap = remember(tracker, size) {
+        WidgetArt.render(context, tracker, size.width.value, size.height.value)
+    }
+    val description = "${tracker.name}: ${s.number} ${s.unit}. Stage ${stageFor(s.days).lowercase()}. " +
+        "Next milestone ${s.milestone.next} days."
+
+    val canCheckIn = tracker.type == TrackerType.HABIT && !s.doneToday && size.height.value >= 105f
+
+    // One root, children stacked: the picture opens the app, and on habit widgets a transparent
+    // strip over the drawn sticker is a real button.
+    Box(modifier = GlanceModifier.fillMaxSize()) {
+        Box(
+            modifier = GlanceModifier
+                .fillMaxSize()
+                .clickable(actionStartActivity<MainActivity>()),
+        ) {
+            Image(
+                provider = ImageProvider(bitmap),
+                contentDescription = description,
+                modifier = GlanceModifier.fillMaxSize(),
+                contentScale = ContentScale.Fit,
             )
-            if (!compact) {
-                Spacer(GlanceModifier.height(6.dp))
-                Text(
-                    text = "Next ${s.milestone.next} · ${s.milestone.toGo} to go",
-                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center),
-                )
-                if (s.kind == TrackerType.HABIT) {
-                    Spacer(GlanceModifier.height(6.dp))
-                    if (s.doneToday) {
-                        Text(
-                            text = "Checked in today",
-                            style = TextStyle(color = GlanceTheme.colors.primary, fontSize = 12.sp, fontWeight = FontWeight.Medium),
-                        )
-                    } else {
-                        Button(
-                            text = "Check in",
-                            onClick = actionRunCallback<CheckInAction>(actionParametersOf(TrackerIdKey to tracker.id)),
-                        )
-                    }
-                }
+        }
+        if (canCheckIn) {
+            Box(
+                modifier = GlanceModifier.fillMaxSize(),
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                Box(
+                    modifier = GlanceModifier
+                        .fillMaxWidth()
+                        .height(size.height * 0.30f)
+                        .clickable(actionRunCallback<CheckInAction>(actionParametersOf(TrackerIdKey to tracker.id))),
+                ) {}
             }
         }
     }
 }
 
-/** Widget button: mark today's habit done and refresh every widget. */
+/** Widget sticker: mark today's habit done and refresh every widget. */
 class CheckInAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val id = parameters[TrackerIdKey] ?: return
