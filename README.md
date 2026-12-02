@@ -1,63 +1,90 @@
 # Sol-1
 
-**Sol-1 stands for day one.** It is a sobriety and habit tracker for Android with a widget that puts your streak on the lock screen and home screen, and keeps the number current by itself.
+**Sol-1 stands for day one.** It is a sobriety and habit tracker for Android where every streak is a living organism. It grows a ring at every milestone, drips your count onto the lock screen, and starts again from day one when you need it to.
 
-Site: **[sol-1.netlify.app](https://sol-1.netlify.app)** · APK: **[latest release](https://github.com/ThatMrE/Sol-1/releases/latest)**
+Site: **[sol-1.netlify.app](https://sol-1.netlify.app)** · APK: **[latest release](https://github.com/ThatMrE/Sol-1/releases/latest/download/sol-1.apk)**
+
+![Sol-1 in five steps: plant a tracker, set day one, add the lock screen widget, choose what it shows, use it on the home screen](assets/screens/showcase.webp)
 
 ---
 
 ## What it does
 
 - **Days since.** Start a counter from the moment you decided: last drink, last cigarette, last anything. It counts up in days, hours, minutes and seconds.
-- **Daily habits.** Gym, reading, meditation. Check in each day; miss one and the streak restarts, but the history stays.
-- **I slipped.** A reset is logged, not hidden. Longest streak, total days and reset count stay on the card. Day one starts again from right now.
-- **Milestones.** 1, 3, 7, 14, 30, 60, 90, 180, 365 days and beyond, with a progress bar toward the next one.
-- **The widget.** Shows a tracker's name, the big number, the unit, and the next milestone. Habit widgets get a *Check in* button so you never have to open the app. Tap the widget to open Sol-1. Long-press it to change which tracker it shows. Follows your Material You colors.
+- **Daily habits.** Gym, reading, meditation. Water it each day; miss one and the streak restarts, but the history stays.
+- **I slipped.** A reset is logged, not hidden. A slip is compost, not failure: longest streak, total days and slip count stay on the card, and day one grows again from right now.
+- **Milestones.** 1, 3, 7, 14, 21, 30, 60, 90, 100, 180, 200, 365 days and beyond.
+- **The widget.** The same organism on your lock screen and home screen. Habit widgets get a *Water it* button so you never have to open the app. Tap the widget to open Sol-1; long-press it to change which tracker it shows.
 - **Always current.** The count refreshes on the widget's own schedule and again just after midnight, after a reboot, and after time or time zone changes.
 - **Private by design.** No account, no network, no analytics. Data lives on the phone in the app's DataStore.
 
-## How it works
+## The look: biopunk
 
-![Sol-1 usage: add trackers, set day one, add the lock screen widget, choose what it shows, use it on the home screen](docs/wireframes/showcase.svg)
+Bioinspired, organic and punk, as one visual system across the app, the widget, the icon and the site.
 
-1. **Add trackers.** Days-since counters and daily habits live in the app.
-2. **Set day one.** Pick the moment you decided; hours count up from there.
-3. **Lock screen widget.** Swipe from the clock, tap Add, choose Sol-1.
-4. **Choose what it shows.** Each widget can follow a different tracker.
-5. **Home screen too.** Same widget, any size. Tap to open, long-press to change.
+**Every tracker is an organism.** It grows one finished ring for each milestone reached, like a tree. The ring growing right now is a dotted track with a live magenta arc and a glowing tip. Mycelium creeps out from the core, spores drift past the edge, and the number drips. Every tracker id seeds its own shape and picks its own species color, so no two look alike.
 
-The frames are wireframes in `docs/wireframes/`, one SVG per step plus the combined strip.
+| Stage | From day | | Stage | From day |
+|---|---|---|---|---|
+| Seed | 0 | | Heartwood | 180 |
+| Spore | 1 | | Elder | 200 |
+| Sprout | 3 | | Forest | 365 |
+| Seedling | 7 | | Wildland | 500 |
+| Rooted | 14 | | Ancient | 730 |
+| Tendril | 21 | | Legend | 1000 |
+| Bloom | 30 | | Myth | 1825 |
+| Thicket | 60 | | Evergreen | 3650 |
+| Canopy | 90 | | | |
+| Grove | 100 | | | |
+
+**Palette.** Soil black `#0B0E09` for the ground, bone `#EFE9D6` for xerox paper and text, spore magenta `#FF2D87` for growth and alarm. Each tracker takes one species color: acid lime `#BDFF2E`, biolume `#2EF2D0`, amber `#FFB224` or spore violet `#B07CFF`.
+
+**Type.** Rubik Wet Paint for the dripping numerals, Anton for poster capitals, Special Elite for typed ledgers, Permanent Marker for scrawls.
+
+**Punk.** Ransom-note names where every letter is its own scrap, torn xerox paper for ledgers and dialogs, tape on the corners, cut-corner stickers with hard offset shadows, grain over everything, and copy that talks like a zine.
 
 ## Install on a Pixel
 
-1. Download `sol-1.apk` from the [latest release](https://github.com/ThatMrE/Sol-1/releases/latest) on the phone.
-2. Open it and allow installs from your browser when Android asks. The build is signed with a debug key, which is fine for sideloading.
-3. Open Sol-1 and add a tracker.
+1. Download `sol-1.apk` from the [latest release](https://github.com/ThatMrE/Sol-1/releases/latest/download/sol-1.apk) on the phone.
+2. Open it. If Android says Chrome can't install apps, tap Settings and allow it for this install. If Play Protect warns, tap More details, then Install anyway. The build is signed with a debug key.
+3. Open Sol-1 and plant a tracker.
 
-## Put it on the lock screen
+### Put it on the lock screen
 
-1. **Settings → Display & touch → Lock screen → Widgets on lock screen** (Android 16 QPR2 or later).
+1. Settings, Display & touch, Lock screen, then turn on **Widgets on lock screen**.
 2. Lock the phone, swipe to the widget page, tap **Add**, and pick **Sol-1**.
 3. Long-press the widget to choose which tracker it shows. Add several if you track more than one thing.
 
-The same widget goes on the home screen: long-press the home screen → **Widgets** → **Sol-1**.
+The same widget works on the home screen: long-press the home screen, tap **Widgets**, and choose **Sol-1**.
 
-## Project layout
+## How it is built
 
 ```
-android/                      Gradle project (open this folder in Android Studio)
+android/                          Gradle project (open this folder in Android Studio)
   app/src/main/java/com/thatmre/sol1/
+    art/     Seeded drawing library: organisms, ransom lettering, paper, tape, stickers
     data/    Models, streak maths, DataStore repository
-    ui/      Compose app: tracker cards, add/edit, reset and delete dialogs
-    widget/  Glance widget, receiver, midnight refresh, widget config screen
-  app/src/main/res/xml/sol1_widget_info.xml   Widget metadata (home_screen|keyguard, resizable)
-.github/workflows/android.yml Builds the APK on every push; publishes a release on v* tags
-index.html                    The landing page at sol-1.netlify.app
+    ui/      Compose app: theme, components, tracker cards, dialogs
+    widget/  Glance widget, bitmap renderer, midnight refresh, widget picker
+  app/src/main/res/font/          The four typefaces
+assets/
+  organism.js                     The same art library for the site
+  fonts/                          Typefaces and their licenses
+  screens/                        The five usage screens as images
+tools/
+  screens/                        Mockup page and renderer for the usage screens
+  icon/                           Generates the icon from the same seeded blob maths
+index.html                        The landing page at sol-1.netlify.app
+.github/workflows/android.yml     Builds the APK on every push and publishes a release from master
 ```
 
-## Building
+**One drawing library, three places.** `assets/organism.js` and `art/Organism.kt` are line-for-line ports of each other. They use the same seeded random numbers (FNV-1a for the id, mulberry32 for the stream, so seed 42 starts 0.6011037519201636, 0.44829055899754167, 0.8524657934904099) in the same call order, so a tracker looks the same on the site, in the app and on the widget. Change one, change the other.
 
-Requirements: JDK 17, Android SDK with platform 35 and build-tools 35.0.0. Gradle 8.9 or newer.
+**Why the widget is a picture.** Widgets can't use custom fonts or free-form shapes. The widget draws its organism into a bitmap with the same code the app uses and hands it to Glance as an image, with a transparent tap strip over the sticker on habit widgets.
+
+### Building the app
+
+Requirements: JDK 17, Android SDK with platform 35 and build-tools 35.0.0, Gradle 8.9 or newer.
 
 ```bash
 cd android
@@ -65,8 +92,28 @@ gradle assembleDebug
 # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Or open `android/` in Android Studio and run it on a device. The CI workflow does the same on every push and attaches `sol-1.apk` as an artifact. Every push to `master` also publishes a GitHub release (tagged `v1.0.<run>`) with `sol-1.apk`, and pushing a `v*` tag does the same.
+CI does the same on every push and attaches `sol-1.apk` as an artifact. Every push to `master` also publishes a GitHub release tagged `v1.0.<run>`.
+
+### Regenerating images
+
+```bash
+python3 tools/icon/gen_icon.py          # icon.svg and the Android icon layers
+npm i playwright && npx playwright install chromium
+node tools/screens/render.cjs           # assets/screens/*.webp
+```
+
+### Running the site locally
+
+It is plain static files.
+
+```bash
+python3 -m http.server 8000
+```
 
 ## Stack
 
-Kotlin, Jetpack Compose with Material 3 (dynamic color), Glance for the app widget, DataStore Preferences with kotlinx.serialization for storage. Min SDK 31, target SDK 35.
+Kotlin, Jetpack Compose with Material 3, Glance for the widget, DataStore Preferences with kotlinx.serialization for storage. Min SDK 31, target SDK 35. No network access.
+
+## Credits
+
+Fonts: Rubik Wet Paint and Anton under the SIL Open Font License, Special Elite and Permanent Marker under Apache 2.0. See [assets/fonts/LICENSES.md](assets/fonts/LICENSES.md).
