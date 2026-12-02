@@ -681,13 +681,16 @@ object Organism {
             drawRansom(c, pen, o.name, tx, cardY + cardH * 0.24f, 13f * s, o.seed, room)
             val sp = pen.text(Pal.BONE, 15f * s, pen.fonts.marker, false)
             c.drawText(o.stage, tx, cardY + cardH * 0.52f, sp)
-            val np = pen.text(Pal.alpha(Pal.BONE, 0.75f), 10f * s, pen.fonts.body, false)
-            c.drawText(o.next, tx, cardY + cardH * 0.72f, np)
             if (o.habit && !o.done) {
+                val sz = 10f * s
+                val sw = pen.text(Pal.SOIL, sz, pen.fonts.heavy, true).measureText("WATER IT") + sz * 1.2f
                 drawSticker(
-                    c, pen, "WATER IT", cardX + cardW - 44f * s, cardY + cardH * 0.7f, 10f * s, -0.05f,
+                    c, pen, "WATER IT", tx + sw / 2f, cardY + cardH * 0.76f, sz, -0.05f,
                     Pal.species[1], Pal.SOIL, pen.fonts.heavy, Pal.MAGENTA,
                 )
+            } else {
+                val np = pen.text(Pal.alpha(Pal.BONE, 0.75f), 10f * s, pen.fonts.body, false)
+                c.drawText(o.next, tx, cardY + cardH * 0.72f, np)
             }
             return
         }
