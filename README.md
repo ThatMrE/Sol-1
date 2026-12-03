@@ -54,6 +54,8 @@ Sol-1 is not on the App Store, so an iPhone needs it signed with your own Apple 
 
 Needs iOS 17 or newer. **Put it on the lock screen:** long-press the lock screen, tap **Customize**, then **Lock Screen**, tap the widget area and add **Sol-1** (round or rectangular). On the home screen it comes in small and medium. Long-press a widget and tap **Edit Widget** to choose its tracker. Tapping a habit that is waiting on today checks it in, as on Android.
 
+**As the wallpaper.** iOS doesn't let apps set or animate the wallpaper, but Shortcuts can do it once a day. In Shortcuts, open **Automation**, tap **+**, choose **Time of Day** (say 00:01, daily, Run Immediately), then add the **Sol-1 wallpaper** action followed by **Set Wallpaper Photo** with the image it makes. Choose the lock screen, the home screen or both.
+
 The iOS build compiles in CI on every push but has not yet been run on a real iPhone.
 
 ## How it is built
