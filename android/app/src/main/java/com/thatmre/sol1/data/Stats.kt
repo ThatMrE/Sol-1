@@ -29,14 +29,12 @@ data class Stats(
     val milestone: Milestone,
     val start: Long,
 ) {
-    val showHours: Boolean get() = kind == TrackerType.COUNT && days == 0
-    val number: Int get() = if (showHours) hours else days
-    val unit: String
-        get() = when {
-            showHours -> if (hours == 1) "hour" else "hours"
-            kind == TrackerType.HABIT -> "day streak"
-            else -> if (days == 1) "day" else "days"
-        }
+    /**
+     * Age in days for drawing. A count includes the part of the day so far, so its rings keep
+     * growing through the day; a habit grows one day per check-in.
+     */
+    val growth: Float
+        get() = if (kind == TrackerType.COUNT) days + hours / 24f + mins / 1440f else days.toFloat()
 }
 
 private const val DAY_MS = 86_400_000L
