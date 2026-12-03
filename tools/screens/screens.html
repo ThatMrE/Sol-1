@@ -4,313 +4,135 @@
 <meta charset="utf-8">
 <title>Sol-1 screens</title>
 <!--
-  Mockups of the five usage screens, drawn with the same art library as the app and the widget.
-  Render them to images with:  node tools/screens/render.mjs
+  Mockups of the app and widget, drawn with the same rings code as the real thing.
+  Render them to images with:  node tools/screens/render.cjs
 -->
 <style>
-  @font-face { font-family: SolWet; src: url(../../assets/fonts/rubik-wet-paint.ttf); }
-  @font-face { font-family: SolElite; src: url(../../assets/fonts/special-elite.ttf); }
-  @font-face { font-family: SolMarker; src: url(../../assets/fonts/permanent-marker.ttf); }
-  @font-face { font-family: SolAnton; src: url(../../assets/fonts/anton.ttf); }
-  :root {
-    --soil: #0b0e09; --humus: #151b0f; --moss: #4a6b2a; --bone: #efe9d6; --bone-dim: #b9b39f;
-    --magenta: #ff2d87; --lime: #bdff2e; --biolume: #2ef2d0; --amber: #ffb224; --violet: #b07cff;
-  }
+  @font-face { font-family: SolNumber; src: url(../../assets/fonts/fraunces-light.ttf); }
+  :root { --ground: #0d0f0b; --surface: #171a14; --number: #ede6d6; --quiet: #9a9686; --line: #3a3d33; --birch: #d8cdb4; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: transparent; font-family: SolElite, monospace; color: var(--bone); }
-  #strip { display: flex; gap: 8px; padding: 10px; width: max-content; }
-  .stage { padding: 14px 22px 22px 14px; width: 464px; }
-  .cap { margin: 6px 0 0 6px; width: 400px; }
-  .cap b { display: block; font-family: SolAnton; font-size: 22px; letter-spacing: 1px; color: var(--lime); font-weight: normal; }
-  .cap span { font-size: 13px; line-height: 1.5; color: var(--bone-dim); }
+  body { margin: 0; background: transparent; font-family: system-ui, Roboto, sans-serif; color: var(--number); }
+  #strip { display: flex; gap: 36px; padding: 28px; width: max-content; }
+  .phone { position: relative; width: 412px; height: 892px; border: 1.5px solid var(--line); border-radius: 46px; overflow: hidden; background: var(--ground); }
+  .pill { position: absolute; top: 12px; left: 50%; width: 66px; height: 18px; margin-left: -33px; border-radius: 9px; background: #000; }
+  .status { display: flex; justify-content: space-between; padding: 14px 28px 0; font-size: 13px; color: var(--quiet); }
+  canvas { display: block; }
 
-  .phone { position: relative; width: 412px; height: 892px; border: 3px solid var(--bone); border-radius: 46px;
-           overflow: hidden; background: var(--soil); box-shadow: 9px 9px 0 var(--shadow, var(--lime)); isolation: isolate; }
-  .phone > canvas.bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-  .status { display: flex; justify-content: space-between; padding: 14px 26px 0; font-size: 13px; color: var(--bone-dim); }
-  .pill { position: absolute; top: 12px; left: 50%; width: 66px; height: 18px; margin-left: -33px; border-radius: 9px; background: #000; border: 1px solid #222; }
+  .trees { display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 44px 28px 0; }
+  .plus { position: absolute; left: 50%; bottom: 40px; width: 56px; height: 56px; margin-left: -28px; border: 1px solid var(--line); border-radius: 50%;
+          display: grid; place-items: center; font-size: 26px; font-weight: 200; color: var(--number); background: var(--ground); }
 
-  .screen { padding: 0 14px 0 16px; }
-  .mast { padding: 18px 0 0 0; }
-  .mast .tag { color: var(--magenta); font-family: SolMarker; font-size: 19px; transform: rotate(-1.5deg); margin: 4px 0 0 6px; }
+  .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 28px 28px 0 0; padding: 14px 24px 34px; }
+  .grab { width: 32px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 22px; }
+  .sheet h3 { font-weight: 400; font-size: 24px; margin: 0; }
+  .sheet p { margin: 4px 0 0; color: var(--quiet); font-size: 14px; }
+  .sheet p.small { font-size: 12px; margin-top: 2px; }
+  .btn { margin-top: 20px; border: 1px solid var(--line); border-radius: 22px; text-align: center; padding: 11px; font-size: 14px; color: var(--birch); }
+  .row { display: flex; justify-content: space-between; margin-top: 14px; font-size: 14px; color: var(--birch); padding: 0 12px; }
+  .row span:last-child { color: var(--quiet); }
 
-  .ransom { display: inline-flex; align-items: center; }
-  .ransom span { display: inline-block; line-height: 1.28; text-align: center; }
-
-  .card { position: relative; margin: 22px 8px 0 0; padding: 22px 12px 18px 18px; }
-  .card canvas.cardbg { position: absolute; z-index: -1; pointer-events: none; }
-  .hrow { display: flex; align-items: center; justify-content: space-between; height: 40px; }
-  .icons { color: var(--bone); font-size: 18px; letter-spacing: 12px; opacity: .9; }
-  .herobox { position: relative; margin-right: 6px; }
-  .herobox canvas { display: block; width: 100%; }
-  .stagetag { position: absolute; right: 6px; bottom: 10px; }
-  .paper { position: relative; margin: 6px 6px 0 0; padding: 14px; color: var(--soil); font-size: 12px; line-height: 20px; }
-  .paper canvas { position: absolute; left: 0; top: 0; z-index: -1; }
-  .grid { margin-top: 14px; }
-
-  .sticker { display: inline-block; filter: drop-shadow(4px 4px 0 var(--sh, var(--magenta))); transform: rotate(var(--rot, -2deg)); }
-  .sticker > span { display: block; font-family: SolAnton; letter-spacing: 1px; font-size: var(--fs, 16px); padding: 9px 16px;
-                    background: var(--bg, var(--lime)); color: var(--fg, var(--soil));
-                    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
-  .tag-sticker { --fs: 15px; font-family: SolMarker; }
-  .tag-sticker > span { font-family: SolMarker; letter-spacing: 0; padding: 5px 12px; --bg: var(--bone); --fg: var(--soil);
-                        clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
-  .fab { position: absolute; right: 14px; bottom: 30px; }
-
-  .dim { position: absolute; z-index: 1; inset: 0; background: rgba(0,0,0,.62); }
-  .dialog { position: absolute; z-index: 2; left: 18px; right: 18px; top: 150px; padding: 30px 22px; color: var(--soil); }
-  .dialog canvas { position: absolute; left: 0; top: 0; z-index: -1; }
-  .dialog h3 { font-family: SolAnton; font-weight: normal; font-size: 28px; letter-spacing: 1px; margin: 0 0 14px; }
-  .field { border: 2px solid var(--soil); border-radius: 6px; padding: 14px 12px 12px; position: relative; font-size: 15px; }
-  .field i { position: absolute; top: -9px; left: 10px; background: var(--bone); padding: 0 4px; font-style: normal; font-size: 12px; }
-  .radio { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-family: SolAnton; font-size: 18px; letter-spacing: 1px; }
-  .radio b { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--soil); display: inline-block; position: relative; }
-  .radio b.on { border-color: var(--magenta); }
-  .radio b.on::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--magenta); }
-  .small { font-size: 12px; line-height: 19px; margin-top: 8px; }
-  .btn { display: inline-block; border: 1.5px solid var(--soil); border-radius: 20px; padding: 9px 18px; font-size: 13px; margin-top: 6px; }
-  .links { margin-top: 8px; color: var(--magenta); font-size: 12px; }
-  .acts { display: flex; justify-content: flex-end; align-items: center; gap: 18px; margin-top: 22px; font-size: 13px; }
-
-  .lock { background: linear-gradient(180deg, #141a12, #0b0e09 70%); }
-  .clock { text-align: center; margin-top: 70px; font-family: system-ui, sans-serif; font-weight: 200; font-size: 84px; color: var(--bone); letter-spacing: -2px; }
-  .date { text-align: center; font-family: system-ui, sans-serif; font-size: 15px; color: var(--bone-dim); margin-top: -4px; }
-  .dots { display: flex; gap: 8px; justify-content: center; margin: 14px 0 12px; }
-  .dots i { width: 7px; height: 7px; border-radius: 50%; background: #3a3f33; }
-  .dots i.on { background: var(--bone); }
+  .lock { background: linear-gradient(180deg, #15181a, #0b0c0d 70%); }
+  .clock { text-align: center; margin-top: 74px; font-weight: 200; font-size: 84px; letter-spacing: -2px; }
+  .date { text-align: center; font-size: 15px; color: var(--quiet); margin-top: -4px; }
+  .dots { display: flex; gap: 8px; justify-content: center; margin: 16px 0 18px; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: #3a3f40; }
+  .dots i.on { background: var(--number); }
   .wcol { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-  .wcol canvas { display: block; }
-  .addpill { border: 2px solid var(--bone); border-radius: 22px; padding: 7px 18px; font-family: SolAnton; letter-spacing: 1px; font-size: 14px; }
-  .hint { text-align: center; color: var(--bone-dim); font-size: 12px; margin-top: 4px; }
-  .circle { position: absolute; border: 2px solid var(--bone-dim); border-radius: 50%; opacity: .7; }
+  .widget { background: var(--ground); border-radius: 28px; }
+  .circle { position: absolute; border: 1.5px solid #4a4f50; border-radius: 50%; }
 
-  .pickhead h2 { font-family: SolAnton; font-weight: normal; font-size: 30px; letter-spacing: 1px; margin: 18px 0 0; }
-  .pickhead p { color: var(--magenta); font-family: SolMarker; font-size: 16px; margin: 6px 0 0; transform: rotate(-1deg); }
-  .pick { position: relative; margin: 22px 8px 0 0; padding: 16px; background: var(--bone); color: var(--soil); filter: drop-shadow(6px 6px 0 var(--sh, var(--lime)));
-          clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px); }
-  .pickwrap { filter: drop-shadow(6px 6px 0 var(--sh, var(--lime))); margin-right: 8px; margin-top: 22px; }
-  .pickwrap .pick { margin: 0; filter: none; }
-  .pick .meta { font-size: 13px; margin-top: 6px; }
-
-  .wall { background: radial-gradient(120% 80% at 30% 10%, #1d2a16 0%, #0b0e09 65%); }
-  .icongrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 10px; padding: 18px 20px 0; }
-  .app { display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 11px; color: var(--bone-dim); }
-  .app div { width: 58px; height: 58px; border-radius: 17px; background: #1a2014; border: 2px solid #2b3322; overflow: hidden; }
-  .app div img { width: 100%; height: 100%; display: block; }
-  .dock { position: absolute; left: 20px; right: 20px; bottom: 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; justify-items: center; }
-  .dock div { width: 58px; height: 58px; border-radius: 17px; background: #1a2014; border: 2px solid #2b3322; }
-  .callout { text-align: center; color: var(--bone-dim); font-size: 12px; font-family: SolMarker; margin-top: 18px; line-height: 1.6; }
+  .wall { background: radial-gradient(120% 80% at 30% 10%, #2a3140 0%, #14171c 70%); }
+  .icongrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px 10px; padding: 26px 22px 0; }
+  .app { width: 58px; height: 58px; border-radius: 17px; background: rgba(255, 255, 255, .09); justify-self: center; overflow: hidden; }
+  .app img { width: 100%; height: 100%; display: block; }
+  .dock { position: absolute; left: 22px; right: 22px; bottom: 30px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 </style>
 </head>
 <body>
 <div id="strip">
 
-  <!-- 1. Add trackers -->
-  <div class="stage" id="s1">
-    <div class="phone" style="--shadow: var(--lime)">
-      <canvas class="bg"></canvas>
-      <div class="pill"></div>
-      <div class="status"><span>9:41</span><span>▾ ◆ ▮</span></div>
-      <div class="screen">
-        <div class="mast"><div class="ransom" data-text="Sol-1" data-seed="7" data-size="46" style="transform:rotate(-2deg)"></div><div class="tag">DAY ONE. THEN DAY TWO.</div></div>
-
-        <div class="card" data-seed="ab12cd34">
-          <div class="hrow"><div class="ransom" data-text="Sober" data-seed="ab12cd34" data-size="22" style="transform:rotate(-2deg)"></div><div class="icons">✎✕</div></div>
-          <div class="herobox"><canvas class="hero" data-seed="ab12cd34" data-number="47" data-unit="days" data-days="47" width="340" height="304"></canvas>
-            <div class="stagetag sticker tag-sticker" style="--rot:5deg;--sh:var(--magenta)"><span>BLOOM</span></div></div>
-          <div class="paper"><div>47 DAYS 5H 12M 09S</div><div>SINCE TUE, JUL 28, 2026</div><div>NEXT: 60 DAYS · 13 TO GO</div><div>LONGEST 47 · TOTAL 62 · SLIPS 2</div></div>
-          <div style="margin-top:16px"><span class="sticker" style="--sh:var(--bone)"><span style="--bg:var(--magenta);--fg:var(--bone)">I SLIPPED</span></span></div>
-        </div>
-
-        <div class="card" data-seed="zz99">
-          <div class="hrow"><div class="ransom" data-text="Gym" data-seed="zz99" data-size="22" style="transform:rotate(-2deg)"></div><div class="icons">✎✕</div></div>
-          <div class="herobox"><canvas class="hero" data-seed="zz99" data-number="4" data-unit="day streak" data-days="4" width="340" height="304"></canvas></div>
-        </div>
-      </div>
-      <div class="fab sticker" style="--rot:-3deg;--fs:20px"><span>+ PLANT DAY ONE</span></div>
+  <div class="phone" id="s1">
+    <div class="pill"></div>
+    <div class="status"><span>9:41</span><span></span></div>
+    <div class="trees">
+      <canvas class="tree" data-id="ab12cd34" data-days="47" data-size="330"></canvas>
+      <canvas class="tree" data-id="zz99" data-days="4" data-size="330" data-dim="1"></canvas>
     </div>
-    <div class="cap"><b>1 · PLANT A TRACKER</b><span>Each tracker is an organism. It grows a ring at every milestone and a magenta arc while the next one grows.</span></div>
+    <div class="plus">+</div>
   </div>
 
-  <!-- 2. Set day one -->
-  <div class="stage" id="s2">
-    <div class="phone" style="--shadow: var(--magenta)">
-      <canvas class="bg"></canvas>
-      <div class="pill"></div>
-      <div class="status"><span>9:41</span><span>▾ ◆ ▮</span></div>
-      <div class="screen">
-        <div class="mast"><div class="ransom" data-text="Sol-1" data-seed="7" data-size="46" style="transform:rotate(-2deg)"></div></div>
-        <div class="card" data-seed="ab12cd34" style="height:300px"></div>
-      </div>
-      <div class="dim"></div>
-      <div class="dialog">
-        <canvas class="paperbg" data-seed="21"></canvas>
-        <h3>PLANT A TRACKER</h3>
-        <div class="field"><i>Name</i>Sober</div>
-        <div class="radio"><b class="on"></b>DAYS SINCE</div>
-        <div class="radio"><b></b>DAILY HABIT</div>
-        <div class="small" style="margin-top:14px">COUNTING FROM</div>
-        <div class="btn">Sun, Sep 13, 2026 09:41</div>
-        <div class="links">NOW &nbsp;&nbsp; MIDNIGHT THAT DAY</div>
-        <div class="small">Your last drink, last cigarette, or the moment you decided. Days and hours count up from here.</div>
-        <div class="acts"><span>NEVERMIND</span><span class="sticker" style="--sh:var(--soil)"><span>PLANT IT</span></span></div>
-      </div>
+  <div class="phone" id="s2">
+    <div class="pill"></div>
+    <div class="status"><span>9:41</span><span></span></div>
+    <div class="trees">
+      <canvas class="tree" data-id="ab12cd34" data-days="47" data-size="330"></canvas>
+      <canvas class="tree" data-id="zz99" data-days="4" data-size="330" data-dim="1"></canvas>
     </div>
-    <div class="cap"><b>2 · SET DAY ONE</b><span>Pick the moment you decided. Hours count up from there, so day one starts counting right away.</span></div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <h3>Sober</h3>
+      <p>47 days · since Jul 28, 2026</p>
+      <p class="small">Next 60 · longest 47 · total 62 · restarts 2</p>
+      <div class="btn">Start again</div>
+      <div class="row"><span>Edit</span><span>Delete</span></div>
+    </div>
   </div>
 
-  <!-- 3. Lock screen -->
-  <div class="stage" id="s3">
-    <div class="phone lock" style="--shadow: var(--biolume)">
-      <div class="pill"></div>
-      <div class="status"><span></span><span>▾ ◆ ▮</span></div>
-      <div class="clock">9:41</div>
-      <div class="date">Sunday, September 13</div>
-      <div class="dots"><i></i><i class="on"></i></div>
-      <div class="wcol">
-        <canvas class="widget" data-seed="ab12cd34" data-w="236" data-h="236" data-name="Sober" data-number="47" data-unit="days" data-days="47"></canvas>
-        <canvas class="widget" data-seed="zz99" data-w="236" data-h="120" data-name="Gym" data-number="4" data-unit="day streak" data-days="4" data-habit="1"></canvas>
-        <div class="addpill">+ ADD</div>
-      </div>
-      <div class="hint">swipe from the clock</div>
-      <div class="circle" style="left:176px;bottom:70px;width:56px;height:56px"></div>
-      <div class="circle" style="left:30px;bottom:46px;width:50px;height:50px"></div>
-      <div class="circle" style="right:30px;bottom:46px;width:50px;height:50px"></div>
+  <div class="phone lock" id="s3">
+    <div class="pill"></div>
+    <div class="status"><span></span><span></span></div>
+    <div class="clock">9:41</div>
+    <div class="date">Sunday, September 13</div>
+    <div class="dots"><i></i><i class="on"></i></div>
+    <div class="wcol">
+      <canvas class="widget" data-id="ab12cd34" data-days="47" data-w="236" data-h="236"></canvas>
+      <canvas class="widget" data-id="q7" data-days="128" data-w="236" data-h="84"></canvas>
     </div>
-    <div class="cap"><b>3 · ON THE LOCK SCREEN</b><span>Swipe to the widget page, tap Add, pick Sol-1. The count updates itself every day.</span></div>
+    <div class="circle" style="left:178px;bottom:70px;width:56px;height:56px"></div>
+    <div class="circle" style="left:30px;bottom:46px;width:50px;height:50px"></div>
+    <div class="circle" style="right:30px;bottom:46px;width:50px;height:50px"></div>
   </div>
 
-  <!-- 4. Choose what it shows -->
-  <div class="stage" id="s4">
-    <div class="phone" style="--shadow: var(--amber)">
-      <canvas class="bg"></canvas>
-      <div class="pill"></div>
-      <div class="status"><span>9:41</span><span>▾ ◆ ▮</span></div>
-      <div class="screen">
-        <div class="pickhead"><h2>SHOW ON THIS WIDGET</h2><p>pick one. long-press the widget later to change it.</p></div>
-        <div class="pickwrap" style="--sh:var(--biolume)"><div class="pick"><div class="ransom" data-text="Sober" data-seed="ab12cd34" data-size="20" style="transform:rotate(-1.5deg)"></div><div class="meta">47 DAYS</div></div></div>
-        <div class="pickwrap" style="--sh:var(--amber)"><div class="pick"><div class="ransom" data-text="No nicotine" data-seed="ab12cd35" data-size="20" style="transform:rotate(-1.5deg)"></div><div class="meta">9 DAYS</div></div></div>
-        <div class="pickwrap" style="--sh:var(--violet)"><div class="pick"><div class="ransom" data-text="Gym" data-seed="zz99" data-size="20" style="transform:rotate(-1.5deg)"></div><div class="meta">4 DAY STREAK</div></div></div>
-        <div class="pickwrap" style="--sh:var(--lime)"><div class="pick"><div class="ransom" data-text="Read" data-seed="q7" data-size="20" style="transform:rotate(-1.5deg)"></div><div class="meta">12 DAY STREAK</div></div></div>
-      </div>
+  <div class="phone wall" id="s4">
+    <div class="pill"></div>
+    <div class="status"><span>9:41</span><span></span></div>
+    <div style="display:flex;gap:16px;padding:30px 24px 0">
+      <canvas class="widget" data-id="ab12cd35" data-days="9" data-w="174" data-h="174"></canvas>
+      <canvas class="widget" data-id="k" data-days="365" data-w="174" data-h="174"></canvas>
     </div>
-    <div class="cap"><b>4 · CHOOSE WHAT IT SHOWS</b><span>Each widget follows its own tracker. Put one on for every thing you are growing.</span></div>
-  </div>
-
-  <!-- 5. Home screen -->
-  <div class="stage" id="s5">
-    <div class="phone wall" style="--shadow: var(--violet)">
-      <div class="pill"></div>
-      <div class="status"><span>9:41</span><span>▾ ◆ ▮</span></div>
-      <div style="padding:26px 24px 0"><canvas class="widget" data-seed="ab12cd35" data-w="344" data-h="164" data-name="No nicotine" data-number="9" data-unit="days" data-days="9"></canvas></div>
-      <div class="icongrid">
-        <div class="app"><div><img src="../../icon.svg" alt=""></div>Sol-1</div>
-        <div class="app"><div></div>Maps</div><div class="app"><div></div>Photos</div><div class="app"><div></div>Notes</div>
-        <div class="app"><div></div>Camera</div><div class="app"><div></div>Clock</div><div class="app"><div></div>Mail</div><div class="app"><div></div>Music</div>
-      </div>
-      <div class="callout">tap the widget to open Sol-1.<br>long-press to change which tracker it shows.</div>
-      <div class="dock"><div></div><div></div><div></div><div></div></div>
+    <div class="icongrid">
+      <div class="app"><img src="../../icon.svg" alt=""></div><div class="app"></div><div class="app"></div><div class="app"></div>
+      <div class="app"></div><div class="app"></div><div class="app"></div><div class="app"></div>
     </div>
-    <div class="cap"><b>5 · HOME SCREEN TOO</b><span>The same widget in any size, on any page. Resize it and the organism reflows.</span></div>
+    <div class="dock"><div class="app"></div><div class="app"></div><div class="app"></div><div class="app"></div></div>
   </div>
 
 </div>
 
-<script src="../../assets/organism.js"></script>
+<script src="../../assets/rings.js"></script>
 <script>
 (async () => {
-  await Promise.all(['SolWet', 'SolElite', 'SolMarker', 'SolAnton'].map((f) => document.fonts.load('40px ' + f)));
-  const A = Sol1Art;
+  await document.fonts.load('40px SolNumber');
+  const A = Sol1Rings;
   const DPR = 2;
-  const seedOf = (s) => A.hash(s);
-
-  function mk(w, h) {
-    const c = document.createElement('canvas');
+  function fit(c, w, h) {
     c.width = Math.ceil(w * DPR); c.height = Math.ceil(h * DPR);
     c.style.width = w + 'px'; c.style.height = h + 'px';
     const x = c.getContext('2d'); x.scale(DPR, DPR);
-    return [c, x];
+    return x;
   }
-
-  // phone backgrounds
-  document.querySelectorAll('.phone > canvas.bg').forEach((c, i) => {
-    const r = c.parentElement.getBoundingClientRect();
-    const x = c.getContext('2d'); c.width = r.width * DPR; c.height = r.height * DPR; x.scale(DPR, DPR);
-    A.drawSoil(x, r.width, r.height, 5 + i * 3);
+  document.querySelectorAll('canvas.tree').forEach((c) => {
+    const size = +c.dataset.size, seed = A.hash(c.dataset.id), days = +c.dataset.days;
+    const x = fit(c, size, size);
+    A.drawRings(x, size / 2, size / 2, { seed, color: A.woodFor(seed), R: size * 0.5 * 0.92, days, number: days, dim: !!c.dataset.dim });
   });
-
-  // ransom labels, as real text (letters are scraps of paper)
-  document.querySelectorAll('.ransom').forEach((el) => {
-    const text = el.dataset.text, seed = seedOf(el.dataset.seed) , size = +el.dataset.size;
-    const sp = isNaN(+el.dataset.seed) ? seed : +el.dataset.seed;
-    const r = A.rng(sp);
-    const fams = [A.FONTS.heavy, A.FONTS.body, A.FONTS.marker, A.FONTS.heavy];
-    const bgs = ['#efe9d6', A.COLORS.species[sp & 3], '#ff2d87', '#0b0e09'];
-    const fgs = ['#0b0e09', '#0b0e09', '#efe9d6', '#efe9d6'];
-    for (const ch of text.toUpperCase()) {
-      if (ch === ' ') { const s = document.createElement('span'); s.style.width = size * 0.35 + 'px'; el.appendChild(s); continue; }
-      const fi = Math.floor(r() * 4), bi = Math.floor(r() * 4);
-      const sz = size * (0.86 + r() * 0.3), rot = (r() - 0.5) * 0.2, lift = (r() - 0.5) * size * 0.12;
-      const s = document.createElement('span');
-      s.textContent = ch;
-      s.style.cssText = `font-family:${fams[fi]};font-size:${sz}px;background:${bgs[bi]};color:${fgs[bi]};padding:0 ${size * 0.17}px;margin-right:${size * 0.05}px;` +
-        `transform:translateY(${lift}px) rotate(${rot}rad);${bi === 3 ? 'outline:1.2px solid #efe9d6;outline-offset:-1.2px;' : ''}height:${size * 1.28}px;display:inline-flex;align-items:center`;
-      el.appendChild(s);
-    }
-  });
-
-  // living cards
-  document.querySelectorAll('.card').forEach((el) => {
-    const seed = seedOf(el.dataset.seed), color = A.speciesFor(seed);
-    const r = el.getBoundingClientRect();
-    const ml = 12, mt = 16, mr = 14, mb = 14;
-    const [c, x] = mk(r.width + ml + mr, r.height + mt + mb);
-    c.className = 'cardbg'; c.style.left = -ml + 'px'; c.style.top = -mt + 'px';
-    x.translate(ml, mt);
-    A.drawCardBg(x, 0, 0, r.width, r.height, { seed, color, radius: 26 });
-    A.drawTape(x, 22, 6, 64, 20, -0.6, seed + 3); A.drawTape(x, r.width - 20, 8, 64, 20, 0.55, seed + 4);
-    el.prepend(c);
-  });
-
-  // heroes
-  document.querySelectorAll('canvas.hero').forEach((c) => {
-    const seed = seedOf(c.dataset.seed), color = A.speciesFor(seed), days = +c.dataset.days;
-    const w = c.getBoundingClientRect().width, h = w / (c.width / c.height);
-    const [n, x] = mk(w, h);
-    c.replaceWith(n); n.className = 'hero';
-    const R = Math.min(w, h) * 0.5 * 0.9;
-    A.drawHero(x, w / 2, h / 2, { seed, color, R, number: c.dataset.number, unit: c.dataset.unit, rings: A.ringsFor(days), progress: A.milestone(days).progress, detail: 1 });
-  });
-
-  // paper strips
-  document.querySelectorAll('.paper').forEach((el, i) => {
-    const r = el.getBoundingClientRect();
-    const [c, x] = mk(r.width + 6, r.height + 6);
-    A.drawPaper(x, 0, 0, r.width, r.height, seedOf(el.closest('.card').dataset.seed) + 1);
-    el.prepend(c);
-  });
-  document.querySelectorAll('.dialog').forEach((el) => {
-    const r = el.getBoundingClientRect();
-    const [c, x] = mk(r.width + 6, r.height + 6);
-    A.drawPaper(x, 0, 0, r.width, r.height, 21);
-    el.querySelector('canvas.paperbg').replaceWith(c); c.className = 'paperbg';
-  });
-
-  // widgets
   document.querySelectorAll('canvas.widget').forEach((c) => {
-    const w = +c.dataset.w, h = +c.dataset.h, days = +c.dataset.days;
-    const seed = seedOf(c.dataset.seed), color = A.speciesFor(seed);
-    const [n, x] = mk(w, h);
-    n.className = 'widget';
-    // draw in dp units: the widget code lays out by dp
-    A.drawWidget(x, w, h, {
-      seed, color, name: c.dataset.name, number: c.dataset.number, unit: c.dataset.unit, rings: A.ringsFor(days),
-      progress: A.milestone(days).progress, stage: A.stageFor(days), habit: !!c.dataset.habit, done: false,
-      next: 'next ' + A.milestone(days).next + ' · ' + A.milestone(days).toGo + ' to go', phase: 0, density: 1,
-    });
-    c.replaceWith(n);
+    const w = +c.dataset.w, h = +c.dataset.h, seed = A.hash(c.dataset.id), days = +c.dataset.days;
+    const x = fit(c, w, h);
+    A.drawWidget(x, w, h, { seed, color: A.woodFor(seed), days, number: days, dim: false });
   });
-
   document.title = 'ready';
 })();
 </script>
