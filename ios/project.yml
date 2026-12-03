@@ -39,6 +39,7 @@ targets:
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        UIRequiresFullScreen: true
         CFBundleURLTypes:
           - CFBundleURLName: com.thatmre.sol1
             CFBundleURLSchemes:
