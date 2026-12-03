@@ -53,7 +53,9 @@ jobs:
 
   ios:
     name: Build iOS app
-    runs-on: macos-15
+    # The Intel pool: Apple silicon (macos-15) runners were too scarce to pick up a job at all.
+    # The app is cross-compiled for iPhone either way, so the host's CPU makes no difference.
+    runs-on: macos-15-intel
     defaults:
       run:
         working-directory: ios
