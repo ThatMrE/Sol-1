@@ -1,17 +1,29 @@
 #!/usr/bin/env python3
-"""Generates the Sol-1 icon from the same seeded blob maths the app uses.
+"""Generates the Sol-1 icon: the same spiral of tree rings the app draws, around a "1".
 
 Writes:
   android/app/src/main/res/drawable/ic_launcher_foreground.xml   adaptive icon foreground
   android/app/src/main/res/drawable/ic_launcher_monochrome.xml   themed icon layer
-  icon.svg                                                       site favicon / touch icon
+  icon.svg                                                       site favicon
 
+The spiral is a port of spiral() in assets/rings.js. The numeral is the "1" from the number
+typeface, assets/fonts/fraunces-light.ttf.
+
+Needs fontTools:  python3 -m pip install fonttools
 Run from the repository root:  python3 tools/icon/gen_icon.py
 """
 import math
 import os
 
-LIME, MAGENTA, BONE, SOIL, MOSS = "#BDFF2E", "#FF2D87", "#EFE9D6", "#0B0E09", "#4A6B2A"
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.ttLib import TTFont
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+GROUND, NUMBER, WOOD = "#0D0F0B", "#EDE6D6", "#C9A26B"
+TAU = math.pi * 2
+SEED, DAYS = 2026, 21.0
 
 
 def mulberry32(seed):
@@ -27,160 +39,118 @@ def mulberry32(seed):
     return nxt
 
 
-def ring_points(cx, cy, r, wobble, n, rnd):
-    pts = []
-    for k in range(n):
-        a = -math.pi / 2 + 2 * math.pi * k / n
-        f = 1 + wobble * (rnd() * 2 - 1)
-        pts.append((cx + r * f * math.cos(a), cy + r * 0.97 * f * math.sin(a)))
-    return pts
+def smooth(x):
+    t = min(1.0, max(0.0, x))
+    return t * t * (3 - 2 * t)
 
 
-def spline(pts, dx=0.0, dy=0.0):
-    n = len(pts)
-    p = lambda i: pts[i % n]
-    out = ["M%.2f,%.2f" % (pts[0][0] + dx, pts[0][1] + dy)]
-    for i in range(n):
-        p0, p1, p2, p3 = p(i - 1), p(i), p(i + 1), p(i + 2)
-        out.append("C%.2f,%.2f %.2f,%.2f %.2f,%.2f" % (
-            p1[0] + (p2[0] - p0[0]) / 6 + dx, p1[1] + (p2[1] - p0[1]) / 6 + dy,
-            p2[0] - (p3[0] - p1[0]) / 6 + dx, p2[1] - (p3[1] - p1[1]) / 6 + dy,
-            p2[0] + dx, p2[1] + dy))
-    out.append("Z")
-    return "".join(out)
+def spiral(cx, cy, R, core, seed, days, per_turn=48):
+    """Same maths and same random draws as spiral() in assets/rings.js."""
+    r = mulberry32(seed)
+    amp, ph, drift = [], [], []
+    for k in range(1, 6):
+        amp.append((0.5 + r()) / k)
+        ph.append(r() * TAU)
+        drift.append((r() - 0.5) * 0.5)
+    total = sum(amp)
+    amp = [a / total for a in amp]
+    g1, g2, lean, wp = r() * TAU, r() * TAU, r() * TAU, r() * TAU
+    a1, f1, a2, f2 = 0.5, 1.9, 0.3, 0.7
+
+    def rate(t):
+        return 1 + a1 * math.sin(f1 * t + g1) + a2 * math.sin(f2 * t + g2)
+
+    def grown(t):
+        return (t + (a1 * (math.cos(g1) - math.cos(f1 * t + g1))) / f1
+                + (a2 * (math.cos(g2) - math.cos(f2 * t + g2))) / f2)
+
+    wobble, lean_share = 0.075, 0.14
+    T = min(30.0, 0.75 + 1.1 * max(0.0, days) ** 0.43)
+    r0 = R * core
+    band = ((R * 0.97) / (1 + wobble) - r0) / (1 + lean_share)
+    spacing = band / max(6.0, grown(T))
+    n = max(8, math.ceil(T * per_turn))
+    lx0, ly0 = math.cos(lean), math.sin(lean)
+    pts, widths = [], []
+    for i in range(n + 1):
+        t = T * i / n
+        phi = t * TAU - math.pi / 2
+        wob = sum(amp[k] * math.sin((k + 1) * phi + ph[k] + drift[k] * t) for k in range(5))
+        out = spacing * grown(t)
+        rad = (r0 + out) * (1 + wobble * wob)
+        pts.append((cx + lx0 * out * lean_share + rad * math.cos(phi),
+                    cy + ly0 * out * lean_share + rad * math.sin(phi)))
+        w = spacing * 0.4 * (0.5 + 0.5 * rate(t + 0.5)) * (0.85 + 0.15 * math.sin(t * 5.3 + wp))
+        # an icon is seen small, so its rings are drawn a little heavier than the app's
+        w = min(R * 0.04, max(R * 0.014, w * 1.2))
+        widths.append(w * smooth(t / 0.3) * (0.3 + 0.7 * smooth((T - t) / 0.2)))
+    left, right = [], []
+    for i in range(n + 1):
+        a, b = max(0, i - 1), min(n, i + 1)
+        tx, ty = pts[b][0] - pts[a][0], pts[b][1] - pts[a][1]
+        ln = math.hypot(tx, ty) or 1.0
+        tx, ty = tx / ln, ty / ln
+        h = widths[i] / 2
+        left.append((pts[i][0] - ty * h, pts[i][1] + tx * h))
+        right.append((pts[i][0] + ty * h, pts[i][1] - tx * h))
+    return left, right, pts[-1]
 
 
-def sample(pts, per=8):
-    n = len(pts)
-    p = lambda i: pts[i % n]
-    out = []
-    for i in range(n):
-        p0, p1, p2, p3 = p(i - 1), p(i), p(i + 1), p(i + 2)
-        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
-        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
-        for j in range(per):
-            t = j / per
-            u = 1 - t
-            out.append((u**3 * p1[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t**3 * p2[0],
-                        u**3 * p1[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t**3 * p2[1]))
-    return out
+def ribbon_path(left, right):
+    d = ["M%.2f,%.2f" % left[0]] + ["L%.2f,%.2f" % p for p in left[1:]] + ["L%.2f,%.2f" % p for p in reversed(right)]
+    return "".join(d) + "Z"
 
 
-def build():
-    rnd = mulberry32(2026)
-    cx = cy = 54.0
-    rings = [ring_points(cx, cy, r, w, 14, rnd) for r, w in ((15.5, 0.035), (22.5, 0.045), (29.5, 0.055))]
-    outer = rings[-1]
-    samples = sample(rings[-1])
-    upto = int(len(samples) * 0.62)
-    arc = "M%.2f,%.2f" % samples[0] + "".join("L%.2f,%.2f" % s for s in samples[1:upto + 1])
-    tip = samples[upto]
-
-    # a bold, slightly ragged "1" and two drips
-    one = "M44.5,47.5 L52.5,38.2 L61.5,38.2 L61.5,71 L51.8,71 L51.8,49.6 L44.5,52.8 Z"
-    drips = ("M52.8,70.5 L52.8,76.5 A1.5,1.5 0 0 0 55.8,76.5 L55.8,70.5 Z"
-             "M58.2,70.5 L58.2,74 A1.2,1.2 0 0 0 60.6,74 L60.6,70.5 Z")
-
-    rnd2 = mulberry32(77)
-    spores = []
-    for _ in range(9):
-        a = rnd2() * 2 * math.pi
-        d = 33 + rnd2() * 5
-        spores.append((cx + math.cos(a) * d, cy + math.sin(a) * d * 0.97, 0.7 + rnd2() * 1.2))
-    return rings, outer, arc, tip, one, drips, spores
+def numeral_path(cx, cy, height):
+    """The "1" of the number typeface, as an SVG path centred on (cx, cy) and `height` tall."""
+    font = TTFont(os.path.join(ROOT, "assets", "fonts", "fraunces-light.ttf"))
+    glyphs = font.getGlyphSet()
+    name = font.getBestCmap()[ord("1")]
+    bp = BoundsPen(glyphs)
+    glyphs[name].draw(bp)
+    x0, y0, x1, y1 = bp.bounds
+    s = height / (y1 - y0)
+    # font units have y up; flip, scale, and centre the inked box
+    pen = SVGPathPen(glyphs, ntos=lambda v: "%.2f" % v)
+    glyphs[name].draw(TransformPen(pen, (s, 0, 0, -s, cx - s * (x0 + x1) / 2, cy + s * (y0 + y1) / 2)))
+    return pen.getCommands()
 
 
-def vector_foreground(rings, arc, tip, one, drips, spores):
-    p = []
-    p.append('<path android:fillColor="#33BDFF2E" android:pathData="M54,54m-34,0a34,34 0 1,1 68,0a34,34 0 1,1 -68,0"/>')
-    for i, r in enumerate(rings):
-        p.append('<path android:strokeColor="#66FF2D87" android:strokeWidth="%.1f" android:pathData="%s"/>' % (1.6, spline(r, 0.9, -0.6)))
-        p.append('<path android:strokeColor="%s" android:strokeWidth="%.1f" android:strokeAlpha="%.2f" android:pathData="%s"/>' % (LIME, 2.3 - 0.35 * i, 0.95 - 0.12 * i, spline(r)))
-    p.append('<path android:strokeColor="%s" android:strokeWidth="3.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="%s"/>' % (MAGENTA, arc))
-    p.append('<path android:fillColor="#88FF2D87" android:pathData="M%.2f,%.2fm-4.5,0a4.5,4.5 0 1,1 9,0a4.5,4.5 0 1,1 -9,0"/>' % tip)
-    p.append('<path android:fillColor="%s" android:pathData="M%.2f,%.2fm-1.7,0a1.7,1.7 0 1,1 3.4,0a1.7,1.7 0 1,1 -3.4,0"/>' % (BONE, tip[0], tip[1]))
-    for x, y, r in spores:
-        p.append('<path android:fillColor="%s" android:pathData="M%.2f,%.2fm-%.2f,0a%.2f,%.2f 0 1,1 %.2f,0a%.2f,%.2f 0 1,1 -%.2f,0"/>' % (LIME, x, y, r, r, r, 2 * r, r, r, 2 * r))
-    # numeral: magenta ghost, bone face, drips
-    p.append('<path android:fillColor="%s" android:pathData="%s"/>' % (MAGENTA, translate_path(one, 1.8, 1.8)))
-    p.append('<path android:fillColor="%s" android:pathData="%s"/>' % (BONE, one))
-    p.append('<path android:fillColor="%s" android:pathData="%s"/>' % (BONE, drips))
+def vector(paths):
+    body = "\n    ".join('<path android:fillColor="%s" android:pathData="%s"/>' % (c, d) for c, d in paths)
     return ('<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated by tools/icon/gen_icon.py. Do not edit by hand. -->\n'
             '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
             '    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n    '
-            + "\n    ".join(p) + "\n</vector>\n")
+            + body + "\n</vector>\n")
 
 
-def vector_mono(rings, arc, one, drips):
-    p = []
-    p.append('<path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.6" android:pathData="%s"/>' % spline(rings[-1]))
-    p.append('<path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:pathData="%s"/>' % spline(rings[0]))
-    p.append('<path android:fillColor="#FFFFFFFF" android:pathData="%s"/>' % one)
-    p.append('<path android:fillColor="#FFFFFFFF" android:pathData="%s"/>' % drips)
-    return ('<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated by tools/icon/gen_icon.py. Do not edit by hand. -->\n'
-            '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
-            '    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n    '
-            + "\n    ".join(p) + "\n</vector>\n")
-
-
-def translate_path(d, dx, dy):
-    """Shift an absolute M/L/A/Z path by (dx, dy). Only handles the commands used above."""
-    out, tokens = [], d.replace(",", " ").split()
-    i = 0
-    cmd = None
-    while i < len(tokens):
-        t = tokens[i]
-        if t[0].isalpha():
-            cmd = t[0]
-            rest = t[1:]
-            out.append(cmd)
-            if rest:
-                tokens[i] = rest
-                continue
-            i += 1
-            continue
-        if cmd in "ML":
-            out.append("%.2f,%.2f" % (float(tokens[i]) + dx, float(tokens[i + 1]) + dy))
-            i += 2
-        else:
-            i += 1
-    return " ".join(out)
-
-
-def svg(rings, arc, tip, one, drips, spores):
-    s = 512 / 108
-    body = []
-    body.append('<rect width="512" height="512" rx="112" fill="%s"/>' % SOIL)
-    body.append('<g transform="scale(%.5f)">' % s)
-    body.append('<circle cx="54" cy="54" r="34" fill="%s" fill-opacity=".2"/>' % LIME)
-    for i, r in enumerate(rings):
-        body.append('<path d="%s" fill="none" stroke="%s" stroke-opacity=".4" stroke-width="1.6"/>' % (spline(r, 0.9, -0.6), MAGENTA))
-        body.append('<path d="%s" fill="none" stroke="%s" stroke-opacity="%.2f" stroke-width="%.1f"/>' % (spline(r), LIME, 0.95 - 0.12 * i, 2.3 - 0.35 * i))
-    body.append('<path d="%s" fill="none" stroke="%s" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>' % (arc, MAGENTA))
-    body.append('<circle cx="%.2f" cy="%.2f" r="4.5" fill="%s" fill-opacity=".5"/>' % (tip[0], tip[1], MAGENTA))
-    body.append('<circle cx="%.2f" cy="%.2f" r="1.7" fill="%s"/>' % (tip[0], tip[1], BONE))
-    for x, y, r in spores:
-        body.append('<circle cx="%.2f" cy="%.2f" r="%.2f" fill="%s"/>' % (x, y, r, LIME))
-    body.append('<path d="%s" fill="%s" transform="translate(1.8 1.8)"/>' % (one, MAGENTA))
-    body.append('<path d="%s" fill="%s"/>' % (one, BONE))
-    body.append('<path d="%s" fill="%s"/>' % (drips, BONE))
-    body.append("</g>")
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">'
-            "<title>Sol-1</title>" + "".join(body) + "</svg>\n")
+def circle_path(x, y, r):
+    return "M%.2f,%.2fm-%.2f,0a%.2f,%.2f 0 1,1 %.2f,0a%.2f,%.2f 0 1,1 -%.2f,0" % (x, y, r, r, r, 2 * r, r, r, 2 * r)
 
 
 def main():
-    rings, outer, arc, tip, one, drips, spores = build()
-    root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-    res = os.path.join(root, "android", "app", "src", "main", "res", "drawable")
+    # Adaptive icons only promise the middle 66 of 108 units, so the tree stays inside radius 30.
+    left, right, tip = spiral(54, 54, 30, 0.36, SEED, DAYS)
+    rings = ribbon_path(left, right)
+    bud = circle_path(tip[0], tip[1], 1.2)
+    one = numeral_path(54, 54, 14)
+
+    res = os.path.join(ROOT, "android", "app", "src", "main", "res", "drawable")
     os.makedirs(res, exist_ok=True)
     with open(os.path.join(res, "ic_launcher_foreground.xml"), "w") as f:
-        f.write(vector_foreground(rings, arc, tip, one, drips, spores))
+        f.write(vector([(WOOD, rings), (WOOD, bud), (NUMBER, one)]))
     with open(os.path.join(res, "ic_launcher_monochrome.xml"), "w") as f:
-        f.write(vector_mono(rings, arc, one, drips))
-    with open(os.path.join(root, "icon.svg"), "w") as f:
-        f.write(svg(rings, arc, tip, one, drips, spores))
-    print("icon files written")
+        f.write(vector([("#FFFFFFFF", rings), ("#FFFFFFFF", bud), ("#FFFFFFFF", one)]))
+
+    s = 512 / 108 * 1.6
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><title>Sol-1</title>'
+           '<rect width="512" height="512" rx="112" fill="%s"/>'
+           '<g transform="translate(256 256) scale(%.4f) translate(-54 -54)">'
+           '<path d="%s" fill="%s"/><path d="%s" fill="%s"/><path d="%s" fill="%s"/></g></svg>\n'
+           % (GROUND, s, rings, WOOD, bud, WOOD, one, NUMBER))
+    with open(os.path.join(ROOT, "icon.svg"), "w") as f:
+        f.write(svg)
+    print("new icon files written")
 
 
 if __name__ == "__main__":
