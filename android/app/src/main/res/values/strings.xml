@@ -3,4 +3,6 @@
     <string name="app_name">Sol-1</string>
     <string name="widget_label">Sol-1</string>
     <string name="widget_description">Your day count inside the growth rings of a tree. Nothing else.</string>
+    <string name="wallpaper_label">Sol-1</string>
+    <string name="wallpaper_description">One tree, growing on your lock screen and home screen.</string>
 </resources>

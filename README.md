@@ -45,6 +45,15 @@ One picture, everywhere: a single spiral of growth rings with the number at its 
 
 The same widget works on the home screen: long-press the home screen, tap **Widgets**, and choose **Sol-1**.
 
+### Or make it the wallpaper
+
+Sol-1 is also a live wallpaper: one tree, a little below the middle of the screen so the clock stays clear, growing through the day.
+
+1. In the app, tap a tree, then **Wallpaper**. The system preview opens.
+2. Tap **Set wallpaper** and choose the home screen, the lock screen or both.
+
+Tapping **Wallpaper** on another tree later swaps the tree straight away. The system wallpaper picker's settings for Sol-1 choose the tracker too. The wallpaper only redraws while it is on screen (once a minute, and whenever a tracker changes), and its tree's wood colour feeds the phone's Material You colours.
+
 ## How it is built
 
 ```
@@ -54,6 +63,7 @@ android/                          Gradle project (open this folder in Android St
     data/    Models, streak maths, DataStore repository
     ui/      Compose app: the column of trees, the sheet, the dialogs
     widget/  Glance widget, bitmap renderer, midnight refresh, widget picker
+    wallpaper/ Live wallpaper service and its tracker picker
 assets/
   rings.js                        The same drawing code for the site
   fonts/                          Fraunces Light and its license
