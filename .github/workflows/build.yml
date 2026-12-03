@@ -1,11 +1,18 @@
 name: Build
 
+# A branch with a pull request builds once, from the pull request. Pushes build only on master
+# (which publishes a release) and on version tags. macOS runners are scarce, so a newer commit
+# on the same pull request cancels the older build instead of queueing behind it.
 on:
   push:
-    branches: ["**"]
+    branches: [master]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: write
