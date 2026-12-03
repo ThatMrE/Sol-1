@@ -16,6 +16,7 @@ import java.util.UUID
 
 private val Context.store: DataStore<Preferences> by preferencesDataStore("sol1")
 private val TRACKERS = stringPreferencesKey("trackers")
+private val WALLPAPER = stringPreferencesKey("wallpaper_tracker")
 private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 private val listSerializer = ListSerializer(Tracker.serializer())
 
@@ -80,6 +81,18 @@ object Repo {
 
     suspend fun bindWidget(context: Context, appWidgetId: Int, trackerId: String) {
         context.store.edit { it[widgetKey(appWidgetId)] = trackerId }
+    }
+
+    // ---- the live wallpaper ----
+
+    /** The tracker the wallpaper shows; falls back to the first tracker when none is chosen. */
+    fun wallpaperFlow(context: Context): Flow<Tracker?> = context.store.data.map { prefs ->
+        val list = decode(prefs[TRACKERS])
+        list.firstOrNull { it.id == prefs[WALLPAPER] } ?: list.firstOrNull()
+    }
+
+    suspend fun setWallpaperTracker(context: Context, trackerId: String) {
+        context.store.edit { it[WALLPAPER] = trackerId }
     }
 
     suspend fun unbindWidgets(context: Context, appWidgetIds: IntArray) {

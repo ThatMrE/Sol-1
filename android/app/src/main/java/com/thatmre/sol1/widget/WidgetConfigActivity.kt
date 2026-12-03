@@ -58,7 +58,7 @@ class WidgetConfigActivity : ComponentActivity() {
         }
         setContent {
             Sol1Theme {
-                ConfigScreen { trackerId ->
+                TrackerPicker("Show on this widget") { trackerId ->
                     lifecycleScope.launch {
                         Repo.bindWidget(this@WidgetConfigActivity, appWidgetId, trackerId)
                         val glanceId = GlanceAppWidgetManager(this@WidgetConfigActivity).getGlanceIdBy(appWidgetId)
@@ -72,9 +72,12 @@ class WidgetConfigActivity : ComponentActivity() {
     }
 }
 
-/** Here the trackers need their names, so each row is a small tree beside its name. */
+/**
+ * Pick a tracker, for a widget or the wallpaper. Here the trackers need their names, so each row
+ * is a small tree beside its name.
+ */
 @Composable
-private fun ConfigScreen(onPick: (String) -> Unit) {
+internal fun TrackerPicker(title: String, onPick: (String) -> Unit) {
     val context = LocalContext.current
     val trackers by Repo.flow(context).collectAsState(initial = emptyList())
     Scaffold(containerColor = Sol.Ground, contentColor = Sol.Number) { padding ->
@@ -90,7 +93,7 @@ private fun ConfigScreen(onPick: (String) -> Unit) {
         ) {
             item {
                 Text(
-                    if (trackers.isEmpty()) "Add a tracker in Sol-1 first" else "Show on this widget",
+                    if (trackers.isEmpty()) "Add a tracker in Sol-1 first" else title,
                     style = MaterialTheme.typography.titleMedium,
                     color = Sol.Quiet,
                     modifier = Modifier.padding(bottom = 8.dp),
