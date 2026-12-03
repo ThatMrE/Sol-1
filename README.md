@@ -1,8 +1,8 @@
 # Sol-1
 
-**Sol-1 stands for day one.** It is a sobriety and habit tracker for Android. It shows one thing: your day count inside the growth rings of a tree, on your lock screen and home screen.
+**Sol-1 stands for day one.** It is a sobriety and habit tracker for Android and iPhone. It shows one thing: your day count inside the growth rings of a tree, on your lock screen and home screen.
 
-Site: **[sol-1.netlify.app](https://sol-1.netlify.app)** · APK: **[latest release](https://github.com/ThatMrE/Sol-1/releases/latest/download/sol-1.apk)**
+Site: **[sol-1.netlify.app](https://sol-1.netlify.app)** · Android: **[sol-1.apk](https://github.com/ThatMrE/Sol-1/releases/latest/download/sol-1.apk)** · iPhone: **[sol-1.ipa](https://github.com/ThatMrE/Sol-1/releases/latest/download/sol-1.ipa)** (sideload, see below)
 
 ![The app, a tracker's sheet, the lock screen widget and the home screen widget](assets/screens/showcase.webp)
 
@@ -45,6 +45,17 @@ One picture, everywhere: a single spiral of growth rings with the number at its 
 
 The same widget works on the home screen: long-press the home screen, tap **Widgets**, and choose **Sol-1**.
 
+## Install on an iPhone
+
+Sol-1 is not on the App Store, so an iPhone needs it signed with your own Apple ID. Two ways:
+
+- **Sideload the release.** Download [`sol-1.ipa`](https://github.com/ThatMrE/Sol-1/releases/latest/download/sol-1.ipa) and install it with a sideloading tool such as Sideloadly or AltStore, signed in with your Apple ID. With a free Apple ID the signature lasts seven days, then the tool has to refresh it.
+- **Build it yourself.** On a Mac with Xcode 16: `brew install xcodegen`, then `cd ios && xcodegen generate && open Sol1.xcodeproj`. Pick your team under Signing & Capabilities for both targets, change the bundle ids and the app group (`group.com.thatmre.sol1`) to ones your team owns if Xcode asks, and run on your phone.
+
+Needs iOS 17 or newer. **Put it on the lock screen:** long-press the lock screen, tap **Customize**, then **Lock Screen**, tap the widget area and add **Sol-1** (round or rectangular). On the home screen it comes in small and medium. Long-press a widget and tap **Edit Widget** to choose its tracker. Tapping a habit that is waiting on today checks it in, as on Android.
+
+The iOS build compiles in CI on every push but has not yet been run on a real iPhone.
+
 ## How it is built
 
 ```
@@ -54,6 +65,10 @@ android/                          Gradle project (open this folder in Android St
     data/    Models, streak maths, DataStore repository
     ui/      Compose app: the column of trees, the sheet, the dialogs
     widget/  Glance widget, bitmap renderer, midnight refresh, widget picker
+ios/                              iPhone app and widget (project.yml for XcodeGen)
+  Shared/    Rings.swift (the same spiral again), models, storage, App Intents, Fraunces
+  Sol1/      SwiftUI app: the column of trees, the sheet, the editor
+  Sol1Widget/ WidgetKit widget for the home and lock screens
 assets/
   rings.js                        The same drawing code for the site
   fonts/                          Fraunces Light and its license
@@ -62,12 +77,12 @@ tools/
   screens/                        Mockup page and renderer for the screens
   icon/                           Generates the icon from the same spiral
 index.html                        The landing page at sol-1.netlify.app
-.github/workflows/android.yml     Builds the APK on every push and publishes a release from master
+.github/workflows/build.yml       Builds the APK and the iOS app on every push and publishes a release from master
 ```
 
-**One drawing, three places.** `assets/rings.js` and `art/Rings.kt` are line-for-line ports of each other. They use the same seeded random numbers (FNV-1a for the id, mulberry32 for the stream; seed 42 starts 0.6011037519201636, 0.44829055899754167, 0.8524657934904099) in the same order, so a tracker looks the same on the site, in the app and on the widget. Change one, change the other. `tools/icon/gen_icon.py` carries a third copy of the spiral for the icon.
+**One drawing, four places.** `assets/rings.js`, `art/Rings.kt` and `ios/Shared/Rings.swift` are line-for-line ports of each other. They use the same seeded random numbers (FNV-1a for the id, mulberry32 for the stream; seed 42 starts 0.6011037519201636, 0.44829055899754167, 0.8524657934904099) in the same order, so a tracker looks the same on the site, on Android and on iPhone. Change one, change the others. `tools/icon/gen_icon.py` carries a third copy of the spiral for the icon.
 
-**Why the widget is a picture.** Widgets can't use a custom typeface or free-form shapes. The widget draws its tree into a bitmap with the same code the app uses and hands it to Glance as an image.
+**Why the widget is a picture.** Android widgets can't use a custom typeface or free-form shapes. The widget draws its tree into a bitmap with the same code the app uses and hands it to Glance as an image. The iOS widget does the same with Core Graphics.
 
 ### Building the app
 
@@ -79,7 +94,7 @@ gradle assembleDebug
 # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-CI does the same on every push and attaches `sol-1.apk` as an artifact. Every push to `master` also publishes a GitHub release tagged `v1.0.<run>`.
+CI does the same on every push and attaches `sol-1.apk` as an artifact, and builds the iOS app on macOS into an unsigned `sol-1.ipa`. Every push to `master` also publishes a GitHub release tagged `v1.0.<run>` carrying both.
 
 ### Regenerating images
 
@@ -101,7 +116,9 @@ python3 -m http.server 8000
 
 ## Stack
 
-Kotlin, Jetpack Compose with Material 3, Glance for the widget, DataStore Preferences with kotlinx.serialization for storage. Min SDK 31, target SDK 35.
+Android: Kotlin, Jetpack Compose with Material 3, Glance for the widget, DataStore Preferences with kotlinx.serialization for storage. Min SDK 31, target SDK 35.
+
+iOS: Swift, SwiftUI, WidgetKit with App Intents (widget configuration and tap-to-check-in), Core Graphics and Core Text for the drawing, an app group's shared defaults for storage. iOS 17 or newer.
 
 ## Credits
 
