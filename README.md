@@ -108,7 +108,7 @@ gradle assembleDebug
 # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-CI does the same on every push and attaches `sol-1.apk` as an artifact, and builds the iOS app on macOS into an unsigned `sol-1.ipa`. Every push to `master` also publishes a GitHub release tagged `v1.0.<run>` carrying both.
+CI does the same for every pull request and attaches `sol-1.apk` as an artifact, and builds the iOS app on macOS into an unsigned `sol-1.ipa`. Every push to `master` also publishes a GitHub release tagged `v1.0.<run>` carrying both.
 
 ### Regenerating images
 
