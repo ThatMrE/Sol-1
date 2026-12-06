@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sol-1</title>
-<meta name="description" content="Sol-1 stands for day one. A sobriety and habit tracker for Android: your day count inside the growth rings of a tree, on your lock screen.">
+<meta name="description" content="Sol-1 stands for day one. A sobriety and habit tracker for Android and iPhone: your day count inside the growth rings of a tree, on your lock screen or as your wallpaper.">
 <meta name="theme-color" content="#0d0f0b">
 <meta name="color-scheme" content="dark">
 <meta property="og:title" content="Sol-1">
-<meta property="og:description" content="Your day count inside the growth rings of a tree. A sobriety and habit tracker for Android.">
+<meta property="og:description" content="Your day count inside the growth rings of a tree. A sobriety and habit tracker for Android and iPhone.">
 <meta property="og:image" content="https://sol-1.netlify.app/assets/screens/showcase.webp">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/fraunces-light.ttf" as="font" type="font/ttf" crossorigin>
@@ -32,6 +32,8 @@
   input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--birch); border: 0; }
   .name { font-family: SolNumber, Georgia, serif; font-size: 22px; margin: 18px 0 0; }
   .line { color: var(--quiet); margin: 2px 0 18px; font-size: 15px; }
+  .also { margin: 10px 0 0; font-size: 14px; color: var(--quiet); }
+  .also a { color: var(--quiet); }
 
   main { max-width: 880px; margin: 0 auto; padding: 40px 24px 0; }
   .shots { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
@@ -58,21 +60,24 @@
     <p class="name">Sol-1</p>
     <p class="line">Day one, then the next. On your lock screen.</p>
     <a href="https://github.com/ThatMrE/Sol-1/releases/latest/download/sol-1.apk">Download for Android</a>
+    <p class="also">or <a href="#iphone">iPhone</a>, sideloaded</p>
   </div>
 </section>
 
 <main>
   <div class="shots" tabindex="0" aria-label="Screens from the app">
+    <img src="assets/screens/05-wallpaper.webp" width="832" height="1792" loading="lazy" alt="Sol-1 as the live wallpaper: one tree with 47 at its heart, under the lock screen clock.">
     <img src="assets/screens/03-lock-screen.webp" width="832" height="1792" loading="lazy" alt="A lock screen with two Sol-1 widgets, each only rings and a number.">
     <img src="assets/screens/04-home-screen.webp" width="832" height="1792" loading="lazy" alt="A home screen with two Sol-1 widgets showing 9 and 365.">
     <img src="assets/screens/01-app.webp" width="832" height="1792" loading="lazy" alt="The app: two trees, 47 and 4, and a plus.">
-    <img src="assets/screens/02-sheet.webp" width="832" height="1792" loading="lazy" alt="Tapping a tree opens a sheet with its name, details and actions.">
+    <img src="assets/screens/02-sheet.webp" width="832" height="1792" loading="lazy" alt="Tapping a tree opens a sheet with its name, details and actions, including Wallpaper.">
   </div>
 
   <details>
     <summary>How it works</summary>
     <p>Each tracker is a tree. Its rings are one spiral that grows a little every day, and the number at its heart is the count of days. Count the days since you stopped something, or keep a daily habit.</p>
-    <p>A habit that is still waiting on today shows its number quietly. Tap the widget to check in. Tap a tree in the app for its name and to start again, edit or delete.</p>
+    <p>Put a tree on the lock screen or home screen as a widget, or make it the whole wallpaper. It keeps growing through the day.</p>
+    <p>A habit that is still waiting on today shows its number quietly. Tap the widget to check in. Tap a tree in the app for its name and to start again, edit, delete or make it the wallpaper.</p>
     <p>Nothing leaves your phone. There is no account and no network access.</p>
   </details>
   <details>
@@ -83,6 +88,7 @@
       <li>If Play Protect warns about an unrecognized app, tap More details, then Install anyway. The build is signed with a debug key.</li>
       <li>Open Sol-1 and tap the plus.</li>
     </ol>
+    <p>New versions install over the old one and keep your trackers. If Android says App not installed, you have a copy from before December 6, 2026, which was signed differently: uninstall it once, then install again. Uninstalling deletes its trackers.</p>
   </details>
   <details>
     <summary>Put it on the lock screen</summary>
@@ -91,6 +97,24 @@
       <li>Lock the phone, swipe to the widget page, tap Add, and choose Sol-1.</li>
       <li>Long-press the widget to pick which tracker it shows. It works on the home screen too.</li>
     </ol>
+  </details>
+  <details>
+    <summary>Make it the wallpaper</summary>
+    <ol>
+      <li>In Sol-1, tap a tree, then Wallpaper. The phone's wallpaper preview opens.</li>
+      <li>Tap Set wallpaper and choose the home screen, the lock screen or both.</li>
+    </ol>
+    <p>If the preview doesn't open: long-press the home screen, then Wallpaper &amp; style, More wallpapers, Live wallpapers, Sol-1. Tap Wallpaper on another tree to swap it. The tree grows through the day, and the phone's colours follow its wood.</p>
+  </details>
+  <details id="iphone">
+    <summary>Install on an iPhone</summary>
+    <p>Sol-1 isn't on the App Store, so it has to be signed with your own Apple ID. Needs iOS 17 or newer.</p>
+    <ol>
+      <li>Download <a href="https://github.com/ThatMrE/Sol-1/releases/latest/download/sol-1.ipa">sol-1.ipa</a> on a computer.</li>
+      <li>Install it with a sideloading tool such as Sideloadly or AltStore, signed in with your Apple ID. With a free Apple ID it has to be refreshed every seven days.</li>
+      <li>On the lock screen: long-press, Customize, Lock Screen, then add Sol-1 to the widget area. On the home screen it comes in small and medium.</li>
+    </ol>
+    <p>iOS doesn't let apps change the wallpaper, but Shortcuts can, once a day: make an automation at a time of day that runs the Sol-1 wallpaper action, then Set Wallpaper Photo.</p>
   </details>
 </main>
 

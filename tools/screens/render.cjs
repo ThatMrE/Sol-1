@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /*
  * Renders tools/screens/screens.html to images:
- *   assets/screens/01-app.webp, 02-sheet.webp, 03-lock-screen.webp, 04-home-screen.webp
- *   assets/screens/showcase.webp     all four side by side
+ *   assets/screens/01-app.webp, 02-sheet.webp, 03-lock-screen.webp, 04-home-screen.webp,
+ *   05-wallpaper.webp
+ *   assets/screens/showcase.webp     all five side by side
  *
  * Needs Playwright with Chromium:  npm i playwright && npx playwright install chromium
  * Run from the repository root:    node tools/screens/render.cjs
@@ -11,7 +12,7 @@ const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
 
-const names = ['01-app', '02-sheet', '03-lock-screen', '04-home-screen'];
+const names = ['01-app', '02-sheet', '03-lock-screen', '04-home-screen', '05-wallpaper'];
 const root = path.resolve(__dirname, '..', '..');
 const out = path.join(root, 'assets', 'screens');
 
@@ -31,7 +32,7 @@ async function toWebp(page, png, quality) {
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
-  const page = await browser.newPage({ viewport: { width: 1900, height: 980 }, deviceScaleFactor: 2 });
+  const page = await browser.newPage({ viewport: { width: 2400, height: 980 }, deviceScaleFactor: 2 });
   page.on('pageerror', (e) => console.error('PAGEERROR', e.message));
   await page.goto('file://' + path.join(__dirname, 'screens.html'));
   await page.waitForFunction(() => document.title === 'ready', { timeout: 20000 });

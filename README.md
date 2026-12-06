@@ -4,7 +4,7 @@
 
 Site: **[sol-1.netlify.app](https://sol-1.netlify.app)** · Android: **[sol-1.apk](https://github.com/ThatMrE/Sol-1/releases/latest/download/sol-1.apk)** · iPhone: **[sol-1.ipa](https://github.com/ThatMrE/Sol-1/releases/latest/download/sol-1.ipa)** (sideload, see below)
 
-![The app, a tracker's sheet, the lock screen widget and the home screen widget](assets/screens/showcase.webp)
+![The app, a tracker's sheet, the lock screen widget, the live wallpaper and the home screen widget](assets/screens/showcase.webp)
 
 ---
 
