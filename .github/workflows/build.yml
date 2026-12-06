@@ -102,13 +102,17 @@ jobs:
           path: out
           merge-multiple: true
 
+      # 1.1.x, not 1.0.x: this workflow's run numbers started again at 1 when it was renamed from
+      # android.yml, and the old workflow already used v1.0.1 to v1.0.28. Reusing one of those tags
+      # would update that old release instead of making a new one.
       - name: Publish release
         if: github.ref == 'refs/heads/master'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Sol-1 1.0.${{ github.run_number }}
+          tag_name: v1.1.${{ github.run_number }}
+          name: Sol-1 1.1.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
+          make_latest: true
           files: |
             out/sol-1.apk
             out/sol-1.ipa
