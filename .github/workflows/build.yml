@@ -1,0 +1,124 @@
+name: Build
+
+# A branch with a pull request builds once, from the pull request. Pushes build only on master
+# (which publishes a release) and on version tags. macOS runners are scarce, so a newer commit
+# on the same pull request cancels the older build instead of queueing behind it.
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-35 build-tools;35.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk sol-1.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sol-1-apk
+          path: android/sol-1.apk
+
+  ios:
+    name: Build iOS app
+    # The Intel pool: Apple silicon (macos-15) runners were too scarce to pick up a job at all.
+    # The app is cross-compiled for iPhone either way, so the host's CPU makes no difference.
+    runs-on: macos-15-intel
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build for iPhone (unsigned)
+        run: |
+          xcodebuild -version
+          xcodebuild -project Sol1.xcodeproj -target Sol1 -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build
+
+      # Ad-hoc signatures carry the app group entitlement, so a re-signing tool such as
+      # Sideloadly or AltStore keeps the app and the widget sharing one list of trackers.
+      - name: Package sol-1.ipa
+        run: |
+          APP=build/Release-iphoneos/Sol1.app
+          codesign --force --sign - --entitlements Sol1Widget/Sol1Widget.entitlements "$APP/PlugIns/Sol1Widget.appex"
+          codesign --force --sign - --entitlements Sol1/Sol1.entitlements "$APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry sol-1.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sol-1-ipa
+          path: ios/sol-1.ipa
+
+  # Every push to master publishes a release so the "latest release" links on the site always
+  # have something installable. The action creates the tag itself.
+  release:
+    name: Publish release
+    needs: [build, ios]
+    if: github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/master'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Sol-1 1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          files: |
+            out/sol-1.apk
+            out/sol-1.ipa
+          generate_release_notes: true
+
+      - name: Publish tagged release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/sol-1.apk
+            out/sol-1.ipa
+          generate_release_notes: true
