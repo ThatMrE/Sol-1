@@ -41,6 +41,10 @@
   .wcol { display: flex; flex-direction: column; align-items: center; gap: 16px; }
   .widget { background: var(--ground); border-radius: 28px; }
   .circle { position: absolute; border: 1.5px solid #4a4f50; border-radius: 50%; }
+  .wallpaper { background: var(--ground); }
+  .wallpaper canvas.wall { position: absolute; inset: 0; }
+  .wallpaper .status, .wallpaper .clock, .wallpaper .date { position: relative; z-index: 1; }
+  .wallpaper .pill, .wallpaper .circle { z-index: 1; }
 
   .wall { background: radial-gradient(120% 80% at 30% 10%, #2a3140 0%, #14171c 70%); }
   .icongrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px 10px; padding: 26px 22px 0; }
@@ -76,7 +80,7 @@
       <p>47 days · since Jul 28, 2026</p>
       <p class="small">Next 60 · longest 47 · total 62 · restarts 2</p>
       <div class="btn">Start again</div>
-      <div class="row"><span>Edit</span><span>Delete</span></div>
+      <div class="row"><span>Edit</span><span>Wallpaper</span><span>Delete</span></div>
     </div>
   </div>
 
@@ -91,6 +95,16 @@
       <canvas class="widget" data-id="q7" data-days="128" data-w="236" data-h="84"></canvas>
     </div>
     <div class="circle" style="left:178px;bottom:70px;width:56px;height:56px"></div>
+    <div class="circle" style="left:30px;bottom:46px;width:50px;height:50px"></div>
+    <div class="circle" style="right:30px;bottom:46px;width:50px;height:50px"></div>
+  </div>
+
+  <div class="phone lock wallpaper" id="s5">
+    <canvas class="wall" data-id="ab12cd34" data-days="47"></canvas>
+    <div class="pill"></div>
+    <div class="status"><span></span><span></span></div>
+    <div class="clock">9:41</div>
+    <div class="date">Sunday, September 13</div>
     <div class="circle" style="left:30px;bottom:46px;width:50px;height:50px"></div>
     <div class="circle" style="right:30px;bottom:46px;width:50px;height:50px"></div>
   </div>
@@ -132,6 +146,13 @@
     const w = +c.dataset.w, h = +c.dataset.h, seed = A.hash(c.dataset.id), days = +c.dataset.days;
     const x = fit(c, w, h);
     A.drawWidget(x, w, h, { seed, color: A.woodFor(seed), days, number: days, dim: false });
+  });
+  document.querySelectorAll('canvas.wall').forEach((c) => {
+    const w = 412, h = 892, seed = A.hash(c.dataset.id), days = +c.dataset.days;
+    const x = fit(c, w, h);
+    x.fillStyle = A.COLORS.ground;
+    x.fillRect(0, 0, w, h);
+    A.drawRings(x, w / 2, h * 0.56, { seed, color: A.woodFor(seed), R: Math.min(w, h) * 0.5 * 0.78, days, number: days });
   });
   document.title = 'ready';
 })();
