@@ -37,6 +37,8 @@ One picture, everywhere: a single spiral of growth rings with the number at its 
 2. Open it. If Android says Chrome can't install apps, tap Settings and allow it for this install. If Play Protect warns, tap More details, then Install anyway. The build is signed with a debug key.
 3. Open Sol-1 and tap the plus.
 
+**Updating.** A new APK installs over the old one and keeps your trackers: every build is signed with the same key (`android/sol1-debug.keystore`). Builds made before that key existed were each signed differently, so if Android says *App not installed* or *package conflicts with an existing package*, uninstall the old Sol-1 once and install again. Uninstalling deletes its trackers. A count can be re-entered with its original start date; a habit's check-in history can't.
+
 ### Put it on the lock screen
 
 1. Settings, Display & touch, Lock screen, then turn on **Widgets on lock screen**.
@@ -44,6 +46,15 @@ One picture, everywhere: a single spiral of growth rings with the number at its 
 3. Long-press the widget to choose which tracker it shows.
 
 The same widget works on the home screen: long-press the home screen, tap **Widgets**, and choose **Sol-1**.
+
+### Or make it the wallpaper
+
+Sol-1 is also a live wallpaper: one tree, a little below the middle of the screen so the clock stays clear, growing through the day.
+
+1. In the app, tap a tree, then **Wallpaper**. The system preview opens.
+2. Tap **Set wallpaper** and choose the home screen, the lock screen or both.
+
+Tapping **Wallpaper** on another tree later swaps the tree straight away. The system wallpaper picker's settings for Sol-1 choose the tracker too. The wallpaper only redraws while it is on screen (once a minute, and whenever a tracker changes), and its tree's wood colour feeds the phone's Material You colours.
 
 ## Install on an iPhone
 
@@ -56,7 +67,7 @@ Needs iOS 17 or newer. **Put it on the lock screen:** long-press the lock screen
 
 **As the wallpaper.** iOS doesn't let apps set or animate the wallpaper, but Shortcuts can do it once a day. In Shortcuts, open **Automation**, tap **+**, choose **Time of Day** (say 00:01, daily, Run Immediately), then add the **Sol-1 wallpaper** action followed by **Set Wallpaper Photo** with the image it makes. Choose the lock screen, the home screen or both.
 
-The iOS build compiles in CI on every push but has not yet been run on a real iPhone.
+The iOS build compiles in CI for every pull request but has not yet been run on a real iPhone.
 
 ## How it is built
 
@@ -67,6 +78,7 @@ android/                          Gradle project (open this folder in Android St
     data/    Models, streak maths, DataStore repository
     ui/      Compose app: the column of trees, the sheet, the dialogs
     widget/  Glance widget, bitmap renderer, midnight refresh, widget picker
+    wallpaper/ Live wallpaper service and its tracker picker
 ios/                              iPhone app and widget (project.yml for XcodeGen)
   Shared/    Rings.swift (the same spiral again), models, storage, App Intents, Fraunces
   Sol1/      SwiftUI app: the column of trees, the sheet, the editor
@@ -79,7 +91,7 @@ tools/
   screens/                        Mockup page and renderer for the screens
   icon/                           Generates the icon from the same spiral
 index.html                        The landing page at sol-1.netlify.app
-.github/workflows/build.yml       Builds the APK and the iOS app on every push and publishes a release from master
+.github/workflows/build.yml       Builds the APK and the iOS app for every pull request, and publishes a release from master
 ```
 
 **One drawing, four places.** `assets/rings.js`, `art/Rings.kt` and `ios/Shared/Rings.swift` are line-for-line ports of each other. They use the same seeded random numbers (FNV-1a for the id, mulberry32 for the stream; seed 42 starts 0.6011037519201636, 0.44829055899754167, 0.8524657934904099) in the same order, so a tracker looks the same on the site, on Android and on iPhone. Change one, change the others. `tools/icon/gen_icon.py` carries a third copy of the spiral for the icon.

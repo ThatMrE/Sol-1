@@ -64,6 +64,7 @@ import com.thatmre.sol1.data.Tracker
 import com.thatmre.sol1.data.TrackerType
 import com.thatmre.sol1.data.plural
 import com.thatmre.sol1.data.stats
+import com.thatmre.sol1.wallpaper.RingsWallpaper
 import com.thatmre.sol1.widget.Refresh
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -199,6 +200,11 @@ fun Sol1App() {
                 },
                 onReset = { resetting = open; openId = null },
                 onEdit = { editing = open; openId = null },
+                onWallpaper = {
+                    scope.launch { Repo.setWallpaperTracker(context, open.id) }
+                    openId = null
+                    RingsWallpaper.preview(context)
+                },
                 onDelete = { deleting = open; openId = null },
             )
         }
@@ -297,6 +303,7 @@ private fun TrackerSheet(
     onCheckIn: () -> Unit,
     onReset: () -> Unit,
     onEdit: () -> Unit,
+    onWallpaper: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val s = tracker.stats(now)
@@ -327,6 +334,7 @@ private fun TrackerSheet(
         }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = onEdit) { Text("Edit") }
+            TextButton(onClick = onWallpaper) { Text("Wallpaper") }
             TextButton(onClick = onDelete) { Text("Delete", color = Sol.Quiet) }
         }
     }

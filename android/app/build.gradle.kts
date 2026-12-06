@@ -17,6 +17,19 @@ android {
         versionName = "1.0"
     }
 
+    // Every build, on any machine, is signed with this one key, so a new APK installs over the old
+    // one and keeps your trackers. Android refuses an update signed with a different key, and CI
+    // used to make a fresh debug key on every run. It is a debug key and its password is public:
+    // it identifies builds of this repository, it is not a secret.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = rootProject.file("sol1-debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
