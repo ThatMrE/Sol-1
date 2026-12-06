@@ -37,6 +37,8 @@ One picture, everywhere: a single spiral of growth rings with the number at its 
 2. Open it. If Android says Chrome can't install apps, tap Settings and allow it for this install. If Play Protect warns, tap More details, then Install anyway. The build is signed with a debug key.
 3. Open Sol-1 and tap the plus.
 
+**Updating.** A new APK installs over the old one and keeps your trackers: every build is signed with the same key (`android/sol1-debug.keystore`). Builds made before that key existed were each signed differently, so if Android says *App not installed* or *package conflicts with an existing package*, uninstall the old Sol-1 once and install again. Uninstalling deletes its trackers. A count can be re-entered with its original start date; a habit's check-in history can't.
+
 ### Put it on the lock screen
 
 1. Settings, Display & touch, Lock screen, then turn on **Widgets on lock screen**.
