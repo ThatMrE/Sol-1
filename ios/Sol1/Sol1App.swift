@@ -1,8 +1,18 @@
 import SwiftUI
+import UIKit
 
 @main
 struct Sol1App: App {
-    @StateObject private var trackers = Trackers()
+    @StateObject private var trackers: Trackers
+
+    init() {
+        // UI tests start from an empty list, and with nothing moving, so the runner sees an idle app.
+        if Testing.on {
+            Store.save([])
+            UIView.setAnimationsEnabled(false)
+        }
+        _trackers = StateObject(wrappedValue: Trackers())
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -23,6 +33,11 @@ final class Trackers: ObservableObject {
     func delete(_ id: String) { Store.delete(id); reload() }
     func toggleToday(_ id: String) { Store.toggleToday(id); reload() }
     func slip(_ id: String) { Store.slip(id); reload() }
+}
+
+/** Set by the UI tests with the -uitesting launch argument. */
+enum Testing {
+    static let on = ProcessInfo.processInfo.arguments.contains("-uitesting")
 }
 
 enum Sol {
