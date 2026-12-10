@@ -111,8 +111,11 @@ jobs:
           devices = json.load(sys.stdin)["devices"]
           phones = [(runtime, d) for runtime, ds in devices.items() if "iOS" in runtime
                     for d in ds if d["name"].startswith("iPhone")]
-          phones.sort(key=lambda p: (p[0], "Pro" not in p[1]["name"], p[1]["name"]))
-          runtime, d = phones[-1]
+          # newest runtime, then a current numbered iPhone (not an SE), preferring a Pro
+          def rank(p):
+              name = p[1]["name"]
+              return (p[0], "SE" not in name, "Pro" in name and "Max" not in name, name)
+          runtime, d = max(phones, key=rank)
           print(d["udid"])
           print(d["name"], runtime, file=sys.stderr)
           ')
