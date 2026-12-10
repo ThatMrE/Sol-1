@@ -93,6 +93,9 @@ jobs:
     name: Test iOS app
     # The Intel pool, like the iOS build: Apple silicon runners were too scarce to pick up jobs.
     runs-on: macos-15-intel
+    # A full run takes about 10 minutes. Without a limit a hung simulator holds the job for six
+    # hours and shows no log; with one it fails early and the log says where it stopped.
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: ios
@@ -122,6 +125,7 @@ jobs:
           echo "UDID=$UDID" >> "$GITHUB_ENV"
 
       - name: Run the unit and UI tests
+        timeout-minutes: 35
         run: |
           xcodebuild test -project Sol1.xcodeproj -scheme Sol1 -destination "id=$UDID" \
             -resultBundlePath TestResults.xcresult CODE_SIGNING_ALLOWED=NO
