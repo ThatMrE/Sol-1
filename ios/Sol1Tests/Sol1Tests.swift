@@ -62,7 +62,8 @@ final class Counting: XCTestCase {
 
     func testCountIncludesThePartOfTheDaySoFar() {
         let now = Date()
-        let ago: TimeInterval = 47 * 86_400 + 5 * 3_600 + 30 * 60
+        // 47 days, 5 hours and 30 minutes. Written out, because the compiler times out on the sum.
+        let ago = TimeInterval(4_080_600)
         let s = Tracker(id: "a", name: "Sober", type: .COUNT, start: millis(now - ago)).stats(now)
         XCTAssertEqual(s.days, 47)
         XCTAssertEqual(s.hours, 5)
