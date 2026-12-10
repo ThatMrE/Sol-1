@@ -7,14 +7,18 @@ plugins {
 
 android {
     namespace = "com.thatmre.sol1"
-    compileSdk = 35
+    // Google Play requires new apps to target Android 16 (API 36).
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.thatmre.sol1"
         minSdk = 31
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        targetSdk = 36
+        // Play needs a higher versionCode for every upload, and sideloaded APKs install more cleanly
+        // when it goes up too. CI's run number does that; the offset clears the old workflow's runs.
+        val run = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
+        versionCode = 100 + run
+        versionName = "1.1.$run"
     }
 
     // Every build, on any machine, is signed with this one key, so a new APK installs over the old
@@ -28,13 +32,24 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // The Play upload key. It is never in the repository: CI writes it from repository secrets
+        // into SOL1_UPLOAD_KEYSTORE and passes the passwords in the environment.
+        System.getenv("SOL1_UPLOAD_KEYSTORE")?.let { path ->
+            create("upload") {
+                storeFile = file(path)
+                storePassword = System.getenv("SOL1_UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("SOL1_UPLOAD_KEY_ALIAS")
+                keyPassword = System.getenv("SOL1_UPLOAD_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Signed with the debug key so the CI build is directly installable by sideloading.
-            signingConfig = signingConfigs.getByName("debug")
+            // For Google Play when the upload key is there; otherwise the shared debug key, so a
+            // local release build still installs over the sideloaded APK.
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
         }
     }
 
