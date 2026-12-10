@@ -89,11 +89,68 @@ jobs:
           name: sol-1-ipa
           path: ios/sol-1.ipa
 
+  test-ios:
+    name: Test iOS app
+    # The Intel pool, like the iOS build: Apple silicon runners were too scarce to pick up jobs.
+    runs-on: macos-15-intel
+    # A full run takes about 10 minutes. Without a limit a hung simulator holds the job for six
+    # hours and shows no log; with one it fails early and the log says where it stopped.
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Pick an iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          phones = [(runtime, d) for runtime, ds in devices.items() if "iOS" in runtime
+                    for d in ds if d["name"].startswith("iPhone")]
+          # newest runtime, then a current numbered iPhone (not an SE), preferring a Pro
+          def rank(p):
+              name = p[1]["name"]
+              return (p[0], "SE" not in name, "Pro" in name and "Max" not in name, name)
+          runtime, d = max(phones, key=rank)
+          print(d["udid"])
+          print(d["name"], runtime, file=sys.stderr)
+          ')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+
+      - name: Run the unit and UI tests
+        timeout-minutes: 35
+        run: |
+          xcodebuild test -project Sol1.xcodeproj -scheme Sol1 -destination "id=$UDID" \
+            -resultBundlePath TestResults.xcresult CODE_SIGNING_ALLOWED=NO
+
+      - name: Summarise and keep the screenshots
+        if: always()
+        run: |
+          xcrun xcresulttool get test-results summary --path TestResults.xcresult || true
+          mkdir -p screenshots
+          xcrun xcresulttool export attachments --path TestResults.xcresult --output-path screenshots || true
+          ls screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sol-1-ios-tests
+          path: |
+            ios/TestResults.xcresult
+            ios/screenshots
+
   # Every push to master publishes a release so the "latest release" links on the site always
   # have something installable. The action creates the tag itself.
   release:
     name: Publish release
-    needs: [build, ios]
+    needs: [build, ios, test-ios]
     if: github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:

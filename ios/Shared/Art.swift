@@ -18,9 +18,13 @@ enum Art {
         }
     }
 
-    /** A whole widget of the given size in points. No tracker yet draws a bare seed. */
+    /**
+     * A whole widget of the given size in points. No tracker yet draws a bare seed. Drawn at up to
+     * 3x like the screen: Android caps widget bitmaps at 720 px, but iOS has no such limit, and
+     * the cap left a medium widget at about 2x, soft on a 3x screen and a fraction of a point off.
+     */
     static func widget(_ tracker: Tracker?, now: Date, size: CGSize) -> UIImage {
-        render(size, maxPixels: 720) { c in
+        render(size) { c in
             if let t = tracker {
                 let s = t.stats(now)
                 let seed = fnv(t.id)
