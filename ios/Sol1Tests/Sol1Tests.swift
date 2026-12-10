@@ -62,12 +62,13 @@ final class Counting: XCTestCase {
 
     func testCountIncludesThePartOfTheDaySoFar() {
         let now = Date()
-        let start = now.addingTimeInterval(-(47 * 86_400 + 5 * 3_600 + 30 * 60))
-        let s = Tracker(id: "a", name: "Sober", type: .COUNT, start: millis(start)).stats(now)
+        let ago: TimeInterval = 47 * 86_400 + 5 * 3_600 + 30 * 60
+        let s = Tracker(id: "a", name: "Sober", type: .COUNT, start: millis(now - ago)).stats(now)
         XCTAssertEqual(s.days, 47)
         XCTAssertEqual(s.hours, 5)
         XCTAssertEqual(s.mins, 30)
-        XCTAssertEqual(s.growth, 47 + 5.0 / 24 + 30.0 / 1440, accuracy: 1e-9)
+        let expected: Double = 47.0 + 5.0 / 24.0 + 30.0 / 1440.0
+        XCTAssertEqual(s.growth, expected, accuracy: 1e-9)
         XCTAssertFalse(s.waiting)
         XCTAssertEqual(s.milestone.next, 60)
     }
