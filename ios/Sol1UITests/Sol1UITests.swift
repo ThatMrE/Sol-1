@@ -17,12 +17,12 @@ final class UsingTheApp: XCTestCase {
     func testAHabitFromEmptyToCheckedIn() {
         // An empty app is a bare seed and a plus, both of which add a tracker.
         let add = app.buttons["Add a tracker"].firstMatch
-        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        expect(add)
         snap("1 empty")
 
         add.tap()
         let name = app.textFields["Name"]
-        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        expect(name)
         name.tap()
         name.typeText("Run")
         app.buttons["Daily habit"].tap()
@@ -32,36 +32,36 @@ final class UsingTheApp: XCTestCase {
 
         // A habit not yet done today is waiting: its tree says so to a screen reader.
         let waiting = app.buttons["Run: 0 days in a row. Not checked in today."]
-        XCTAssertTrue(waiting.waitForExistence(timeout: 5))
+        expect(waiting)
         snap("3 habit waiting")
 
         waiting.tap()
         let checkIn = app.buttons["Check in"]
-        XCTAssertTrue(checkIn.waitForExistence(timeout: 5))
+        expect(checkIn)
         XCTAssertTrue(app.staticTexts["Run"].exists)
         snap("4 sheet")
         checkIn.tap()
 
-        XCTAssertTrue(app.buttons["Run: 1 day in a row."].waitForExistence(timeout: 5))
+        expect(app.buttons["Run: 1 day in a row."])
         snap("5 checked in")
     }
 
     func testACountStartsAtZeroAndCanStartAgain() {
         app.buttons["Add a tracker"].firstMatch.tap()
         let name = app.textFields["Name"]
-        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        expect(name)
         name.tap()
         name.typeText("Sober")
         XCTAssertTrue(app.buttons["Midnight that day"].exists)
         app.buttons["Save"].tap()
 
         let tree = app.buttons["Sober: 0 days."]
-        XCTAssertTrue(tree.waitForExistence(timeout: 5))
+        expect(tree)
         snap("6 count")
 
         tree.tap()
         let again = app.buttons["Start again"]
-        XCTAssertTrue(again.waitForExistence(timeout: 5))
+        expect(again)
         XCTAssertTrue(app.buttons["Edit"].exists)
         XCTAssertTrue(app.buttons["Delete"].exists)
         snap("7 count sheet")
@@ -69,33 +69,49 @@ final class UsingTheApp: XCTestCase {
 
         // The confirmation, then back to zero with one restart logged.
         let confirm = app.alerts["Start again?"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        expect(confirm)
         snap("8 start again")
         confirm.buttons["Start again"].tap()
-        XCTAssertTrue(app.buttons["Sober: 0 days."].waitForExistence(timeout: 5))
+        expect(app.buttons["Sober: 0 days."])
 
         app.buttons["Sober: 0 days."].tap()
-        XCTAssertTrue(app.staticTexts["Next 1 · longest 0 · total 0 · restarts 1"].waitForExistence(timeout: 5))
+        expect(app.staticTexts["Next 1 · longest 0 · total 0 · restarts 1"])
     }
 
     func testDeletingTheLastTrackerLeavesTheSeed() {
         app.buttons["Add a tracker"].firstMatch.tap()
         let name = app.textFields["Name"]
-        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        expect(name)
         name.tap()
         name.typeText("Tea")
         app.buttons["Save"].tap()
 
         let tree = app.buttons["Tea: 0 days."]
-        XCTAssertTrue(tree.waitForExistence(timeout: 5))
+        expect(tree)
         tree.tap()
         app.buttons["Delete"].tap()
         let confirm = app.alerts["Delete Tea?"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        expect(confirm)
         confirm.buttons["Delete"].tap()
 
-        XCTAssertTrue(app.buttons["Add a tracker"].firstMatch.waitForExistence(timeout: 5))
+        expect(app.buttons["Add a tracker"].firstMatch)
         XCTAssertFalse(app.buttons["Tea: 0 days."].exists)
+    }
+
+    /**
+     * Waits for an element. A simulator on a busy CI machine can take several seconds to settle
+     * after a sheet closes, so the wait is generous. If it still is not there, the test keeps a
+     * screenshot and the whole element tree before failing, so the failure explains itself.
+     */
+    private func expect(_ element: XCUIElement, timeout: TimeInterval = 20,
+                        file: StaticString = #filePath, line: UInt = #line) {
+        if element.waitForExistence(timeout: timeout) { return }
+        snap("failure")
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "element tree at failure"
+        tree.lifetime = .keepAlways
+        add(tree)
+        XCTFail("not found after \(Int(timeout)) s: \(element)", file: file, line: line)
     }
 
     private func snap(_ name: String) {
