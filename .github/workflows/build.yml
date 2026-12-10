@@ -21,6 +21,9 @@ jobs:
   build:
     name: Build APK
     runs-on: ubuntu-latest
+    env:
+      # Secrets can't be read in an if, so this says whether the Play upload key is there.
+      HAS_UPLOAD_KEY: ${{ secrets.SOL1_UPLOAD_KEYSTORE_B64 != '' && 'yes' || 'no' }}
     defaults:
       run:
         working-directory: android
@@ -34,7 +37,7 @@ jobs:
 
       - uses: android-actions/setup-android@v3
         with:
-          packages: "platforms;android-35 build-tools;35.0.0"
+          packages: "platforms;android-36 build-tools;36.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -51,6 +54,29 @@ jobs:
           name: sol-1-apk
           path: android/sol-1.apk
 
+      # The bundle Google Play takes. Built only once the upload key is in the repository secrets
+      # (SOL1_UPLOAD_KEYSTORE_B64 and its passwords); until then this step is skipped.
+      - name: Build the Play bundle
+        id: bundle
+        if: env.HAS_UPLOAD_KEY == 'yes'
+        env:
+          SOL1_UPLOAD_KEYSTORE_B64: ${{ secrets.SOL1_UPLOAD_KEYSTORE_B64 }}
+          SOL1_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.SOL1_UPLOAD_KEYSTORE_PASSWORD }}
+          SOL1_UPLOAD_KEY_ALIAS: ${{ secrets.SOL1_UPLOAD_KEY_ALIAS }}
+          SOL1_UPLOAD_KEY_PASSWORD: ${{ secrets.SOL1_UPLOAD_KEY_PASSWORD }}
+        run: |
+          export SOL1_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          echo "$SOL1_UPLOAD_KEYSTORE_B64" | base64 --decode > "$SOL1_UPLOAD_KEYSTORE"
+          gradle --no-daemon bundleRelease
+          cp app/build/outputs/bundle/release/app-release.aab sol-1.aab
+          rm -f "$SOL1_UPLOAD_KEYSTORE"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.bundle.outcome == 'success'
+        with:
+          name: sol-1-play-bundle
+          path: android/sol-1.aab
+
   ios:
     name: Build iOS app
     # The Intel pool: Apple silicon (macos-15) runners were too scarce to pick up a job at all.
@@ -61,6 +87,13 @@ jobs:
         working-directory: ios
     steps:
       - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode on the runner
+        run: |
+          # App Store uploads must be built with Xcode 26 (the iOS 26 SDK) or later.
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
 
       - name: Generate the Xcode project
         run: |
@@ -98,6 +131,13 @@ jobs:
         working-directory: ios
     steps:
       - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode on the runner
+        run: |
+          # App Store uploads must be built with Xcode 26 (the iOS 26 SDK) or later.
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
 
       - name: Generate the Xcode project
         run: |
