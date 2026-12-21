@@ -2,7 +2,7 @@ import XCTest
 
 /*
  * Drives the app the way a person would, on a simulator, and keeps a screenshot of each step.
- * The app is launched with -uitesting, which starts it with no trackers and no animation.
+ * The app is launched with -uitesting, which starts it with no trackers and nothing breathing.
  */
 final class UsingTheApp: XCTestCase {
     private var app: XCUIApplication!
@@ -16,13 +16,10 @@ final class UsingTheApp: XCTestCase {
 
     func testAHabitFromEmptyToCheckedIn() {
         // An empty app is a bare seed and a plus, both of which add a tracker.
-        let add = app.buttons["Add a tracker"].firstMatch
-        expect(add)
+        expect(app.buttons["add-tracker"])
         snap("1 empty")
 
-        add.tap()
-        let name = app.textFields["Name"]
-        expect(name)
+        let name = openNewTracker()
         name.tap()
         name.typeText("Run")
         app.buttons["Daily habit"].tap()
@@ -47,9 +44,7 @@ final class UsingTheApp: XCTestCase {
     }
 
     func testACountStartsAtZeroAndCanStartAgain() {
-        app.buttons["Add a tracker"].firstMatch.tap()
-        let name = app.textFields["Name"]
-        expect(name)
+        let name = openNewTracker()
         name.tap()
         name.typeText("Sober")
         XCTAssertTrue(app.buttons["Midnight that day"].exists)
@@ -79,9 +74,7 @@ final class UsingTheApp: XCTestCase {
     }
 
     func testDeletingTheLastTrackerLeavesTheSeed() {
-        app.buttons["Add a tracker"].firstMatch.tap()
-        let name = app.textFields["Name"]
-        expect(name)
+        let name = openNewTracker()
         name.tap()
         name.typeText("Tea")
         app.buttons["Save"].tap()
@@ -94,8 +87,48 @@ final class UsingTheApp: XCTestCase {
         expect(confirm)
         confirm.buttons["Delete"].tap()
 
-        expect(app.buttons["Add a tracker"].firstMatch)
+        expect(app.buttons["add-tracker"])
         XCTAssertFalse(app.buttons["Tea: 0 days."].exists)
+    }
+
+    /**
+     * Opens the new-tracker sheet and returns its name field.
+     *
+     * The seed and the plus share the label "Add a tracker". On a cold simulator `firstMatch`
+     * binds the plus, a 56-point control on the bottom edge, and that first tap can be dropped:
+     * the sheet never appears. The seed is the large control in the middle of the screen, and
+     * a dropped tap is tried again until the name field is there.
+     */
+    private func openNewTracker() -> XCUIElement {
+        let seed = app.buttons["add-tracker"]
+        expect(seed)
+        let deadline = Date().addingTimeInterval(25)
+        while Date() < deadline {
+            if let name = existingNameField() { return name }
+            if seed.isHittable { seed.tap() }
+            let slice = min(5, deadline.timeIntervalSinceNow)
+            if slice <= 0 { break }
+            // The identifier is the stable query. The placeholder "Name" is the one a passing
+            // run already finds, so either one means the sheet is up.
+            if app.textFields["tracker-name"].waitForExistence(timeout: min(1, slice)) {
+                return app.textFields["tracker-name"]
+            }
+            if app.textFields["Name"].waitForExistence(timeout: min(1, slice)) {
+                return app.textFields["Name"]
+            }
+        }
+        let name = existingNameField() ?? app.textFields["Name"]
+        expect(name)
+        return name
+    }
+
+    /** The name field, whether the test finds it by identifier or by its placeholder. */
+    private func existingNameField() -> XCUIElement? {
+        let identified = app.textFields["tracker-name"]
+        if identified.exists { return identified }
+        let labeled = app.textFields["Name"]
+        if labeled.exists { return labeled }
+        return nil
     }
 
     /**
