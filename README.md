@@ -61,13 +61,13 @@ Tapping **Wallpaper** on another tree later swaps the tree straight away. The sy
 Sol-1 is not on the App Store, so an iPhone needs it signed with your own Apple ID. Two ways:
 
 - **Sideload the release.** Download [`sol-1.ipa`](https://github.com/ThatMrE/Sol-1/releases/latest/download/sol-1.ipa) and install it with a sideloading tool such as Sideloadly or AltStore, signed in with your Apple ID. With a free Apple ID the signature lasts seven days, then the tool has to refresh it.
-- **Build it yourself.** On a Mac with Xcode 16: `brew install xcodegen`, then `cd ios && xcodegen generate && open Sol1.xcodeproj`. Pick your team under Signing & Capabilities for both targets, change the bundle ids and the app group (`group.com.thatmre.sol1`) to ones your team owns if Xcode asks, and run on your phone.
+- **Build it yourself.** On a Mac with Xcode 26: `brew install xcodegen`, then `cd ios && xcodegen generate && open Sol1.xcodeproj`. Pick your team under Signing & Capabilities for both targets, change the bundle ids and the app group (`group.com.thatmre.sol1`) to ones your team owns if Xcode asks, and run on your phone.
 
 Needs iOS 17 or newer. **Put it on the lock screen:** long-press the lock screen, tap **Customize**, then **Lock Screen**, tap the widget area and add **Sol-1** (round or rectangular). On the home screen it comes in small and medium. Long-press a widget and tap **Edit Widget** to choose its tracker. Tapping a habit that is waiting on today checks it in, as on Android.
 
 **As the wallpaper.** iOS doesn't let apps set or animate the wallpaper, but Shortcuts can do it once a day. In Shortcuts, open **Automation**, tap **+**, choose **Time of Day** (say 00:01, daily, Run Immediately), then add the **Sol-1 wallpaper** action followed by **Set Wallpaper Photo** with the image it makes. Choose the lock screen, the home screen or both.
 
-The iOS build compiles in CI for every pull request but has not yet been run on a real iPhone.
+CI builds the iOS app for every pull request and runs its tests on an iPhone simulator: unit tests that check the drawing matches the site's to the decimal, and UI tests that add a count and start it again, add a habit and check it in, and delete the last tracker. It has not yet been run on a real iPhone; the widgets and the Shortcuts wallpaper are not covered by the tests.
 
 ## How it is built
 
@@ -100,7 +100,7 @@ index.html                        The landing page at sol-1.netlify.app
 
 ### Building the app
 
-Requirements: JDK 17, Android SDK with platform 35 and build-tools 35.0.0, Gradle 8.9 or newer.
+Requirements: JDK 17, Android SDK with platform 36 and build-tools 36.0.0, Gradle 8.11.1 or newer.
 
 ```bash
 cd android
