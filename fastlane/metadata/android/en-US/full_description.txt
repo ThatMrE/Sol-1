@@ -1,0 +1,23 @@
+Sol-1 stands for day one. It is a sobriety and habit tracker that shows one thing: your day count inside the growth rings of a tree.
+
+Each tracker is a tree. Its rings are one spiral that grows a little every day, and the number at its heart is the count of days. No two trees match: each grows its own outline, its own wide and narrow years, and its own wood.
+
+COUNT THE DAYS SINCE
+Count up from the moment you decided: the last drink, the last cigarette, the last anything.
+
+KEEP A DAILY HABIT
+Check in each day. A habit still waiting on today shows its number quietly. Tap the widget to check in. Miss a day and the count starts again.
+
+START AGAIN
+A restart is logged, not hidden. Your longest run, total days and number of restarts are kept.
+
+ON YOUR LOCK SCREEN AND HOME SCREEN
+Put a tree on the lock screen or home screen as a widget. Rings and a number, nothing else. It keeps itself current, and refreshes just after midnight.
+
+OR MAKE IT THE WALLPAPER
+Sol-1 is also a live wallpaper: one tree, below the clock, growing through the day. Its wood colour feeds your phone's colours.
+
+PRIVATE
+No account. No ads. No analytics. No network access. Your trackers stay on your phone.
+
+Sol-1 is a counter, not treatment. If you are trying to stop drinking or using, talk to a doctor or a support service as well.

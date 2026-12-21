@@ -46,6 +46,29 @@
   .wallpaper .status, .wallpaper .clock, .wallpaper .date { position: relative; z-index: 1; }
   .wallpaper .pill, .wallpaper .circle { z-index: 1; }
 
+  /* An iPhone lock screen: date over a heavier clock, small widgets under it, drawn the way iOS
+     shows them there, in one light vibrant tone rather than in colour. */
+  .ioslock .date { margin-top: 70px; font-size: 18px; font-weight: 500; color: #d8dadc; }
+  .ioslock .clock { margin-top: -6px; font-size: 104px; font-weight: 500; letter-spacing: -3px; }
+  .accessories { display: flex; gap: 14px; justify-content: center; margin-top: 4px; }
+  canvas.mono { background: none; border-radius: 0; filter: grayscale(1) brightness(1.9); }
+
+  /* Only the store screenshots use these phones (tools/store/render.cjs). */
+  #store-only { display: none; }
+
+  /* ?store: each phone becomes a full-bleed 6.9-inch iPhone screen, 440 x 956 points. */
+  .store #strip { gap: 0; padding: 0; }
+  .store #store-only { display: flex; }
+  .store .phone { width: 440px; height: 956px; border: 0; border-radius: 0; }
+  .store .pill { display: none; }
+  /* The iPhone app has no Wallpaper button: there the wallpaper comes from Shortcuts. */
+  .store .android-only { display: none; }
+  /* And an iPhone lock screen over the wallpaper: the date above a heavier clock. */
+  .store #s5 { display: flex; flex-direction: column; align-items: center; }
+  .store #s5 .status { align-self: stretch; }
+  .store #s5 .date { order: 1; margin-top: 70px; font-size: 18px; font-weight: 500; color: #d8dadc; }
+  .store #s5 .clock { order: 2; margin-top: -6px; font-size: 104px; font-weight: 500; letter-spacing: -3px; }
+
   .wall { background: radial-gradient(120% 80% at 30% 10%, #2a3140 0%, #14171c 70%); }
   .icongrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px 10px; padding: 26px 22px 0; }
   .app { width: 58px; height: 58px; border-radius: 17px; background: rgba(255, 255, 255, .09); justify-self: center; overflow: hidden; }
@@ -80,7 +103,7 @@
       <p>47 days · since Jul 28, 2026</p>
       <p class="small">Next 60 · longest 47 · total 62 · restarts 2</p>
       <div class="btn">Start again</div>
-      <div class="row"><span>Edit</span><span>Wallpaper</span><span>Delete</span></div>
+      <div class="row"><span>Edit</span><span class="android-only">Wallpaper</span><span>Delete</span></div>
     </div>
   </div>
 
@@ -125,9 +148,25 @@
 
 </div>
 
+<div id="store-only">
+  <div class="phone lock ioslock" id="s6">
+    <div class="pill"></div>
+    <div class="status"><span></span><span></span></div>
+    <div class="date">Sunday, September 13</div>
+    <div class="clock">9:41</div>
+    <div class="accessories">
+      <canvas class="widget mono" data-id="ab12cd34" data-days="47" data-w="76" data-h="76"></canvas>
+      <canvas class="widget mono" data-id="q7" data-days="128" data-w="172" data-h="76"></canvas>
+    </div>
+    <div class="circle" style="left:30px;bottom:46px;width:50px;height:50px"></div>
+    <div class="circle" style="right:30px;bottom:46px;width:50px;height:50px"></div>
+  </div>
+</div>
+
 <script src="../../assets/rings.js"></script>
 <script>
 (async () => {
+  if (new URLSearchParams(location.search).has('store')) document.body.classList.add('store');
   await document.fonts.load('40px SolNumber');
   const A = Sol1Rings;
   const DPR = 2;
@@ -148,7 +187,9 @@
     A.drawWidget(x, w, h, { seed, color: A.woodFor(seed), days, number: days, dim: false });
   });
   document.querySelectorAll('canvas.wall').forEach((c) => {
-    const w = 412, h = 892, seed = A.hash(c.dataset.id), days = +c.dataset.days;
+    // the phone's own size, so the store's larger screens are filled too
+    const w = c.parentElement.clientWidth, h = c.parentElement.clientHeight;
+    const seed = A.hash(c.dataset.id), days = +c.dataset.days;
     const x = fit(c, w, h);
     x.fillStyle = A.COLORS.ground;
     x.fillRect(0, 0, w, h);
