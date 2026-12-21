@@ -1,5 +1,6 @@
 package com.thatmre.sol1.ui
 
+import android.animation.ValueAnimator
 import android.graphics.Picture
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -9,6 +10,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -33,6 +36,7 @@ fun rememberRingKit(): RingKit {
 
 /**
  * A tracker as its rings and its number, and nothing else. Fills its box and breathes very slowly.
+ * The breath stays off when system animations are disabled.
  *
  * @param days age in days, may be fractional
  * @param number the count at the heart, or null for bare rings
@@ -50,13 +54,8 @@ fun RingsHero(
     modifier: Modifier = Modifier,
 ) {
     val kit = rememberRingKit()
-    val transition = rememberInfiniteTransition(label = "breathe")
-    val phase = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(7000, easing = LinearEasing), RepeatMode.Restart),
-        label = "phase",
-    )
+    val animatorsOn = remember { ValueAnimator.areAnimatorsEnabled() }
+    val phase = if (animatorsOn) breathingPhase() else remember { mutableFloatStateOf(0f) }
     val draw = remember(seed, color, days, number, dim) {
         Modifier.drawWithCache {
             val d = density
@@ -80,4 +79,16 @@ fun RingsHero(
         }
     }
     Spacer(modifier.semantics { contentDescription = description }.then(draw))
+}
+
+/** A slow loop for the tree's breath. Only composed when system animations are on. */
+@Composable
+private fun breathingPhase(): State<Float> {
+    val transition = rememberInfiniteTransition(label = "breathe")
+    return transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(7000, easing = LinearEasing), RepeatMode.Restart),
+        label = "phase",
+    )
 }

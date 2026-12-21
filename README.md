@@ -91,6 +91,9 @@ tools/
   screens/                        Mockup page and renderer for the screens
   icon/                           Generates the icon from the same spiral
 index.html                        The landing page at sol-1.netlify.app
+privacy.html                      Privacy policy
+netlify.toml                      Security headers for the public site
+LICENSE                           MIT
 .github/workflows/build.yml       Builds the APK and the iOS app for every pull request, and publishes a release from master
 ```
 
@@ -122,17 +125,23 @@ node tools/screens/render.cjs           # assets/screens/*.webp
 
 ### Running the site locally
 
-It is plain static files.
+The site is plain static files. There is no install and no build.
 
 ```bash
 python3 -m http.server 8000
 ```
+
+Open [http://localhost:8000](http://localhost:8000) for the landing page and [http://localhost:8000/privacy.html](http://localhost:8000/privacy.html) for the privacy policy. The same pages are live at [https://sol-1.netlify.app](https://sol-1.netlify.app).
 
 ## Stack
 
 Android: Kotlin, Jetpack Compose with Material 3, Glance for the widget, DataStore Preferences with kotlinx.serialization for storage. Min SDK 31, target SDK 35.
 
 iOS: Swift, SwiftUI, WidgetKit with App Intents (widget configuration and tap-to-check-in), Core Graphics and Core Text for the drawing, an app group's shared defaults for storage. iOS 17 or newer.
+
+## License
+
+[MIT](LICENSE). Copyright 2026 Elliot Roth.
 
 ## Credits
 
