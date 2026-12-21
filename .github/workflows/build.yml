@@ -62,6 +62,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Use the newest Xcode on the runner
+        run: |
+          # App Store uploads must be built with Xcode 26 (the iOS 26 SDK) or later.
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
       - name: Generate the Xcode project
         run: |
           brew install xcodegen
@@ -101,6 +108,13 @@ jobs:
         working-directory: ios
     steps:
       - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode on the runner
+        run: |
+          # App Store uploads must be built with Xcode 26 (the iOS 26 SDK) or later.
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
 
       - name: Generate the Xcode project
         run: |
