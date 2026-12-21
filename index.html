@@ -61,6 +61,7 @@
     <p class="line">Day one, then the next. On your lock screen.</p>
     <a href="https://github.com/ThatMrE/Sol-1/releases/latest/download/sol-1.apk">Download for Android</a>
     <p class="also">or <a href="#iphone">iPhone</a>, sideloaded</p>
+    <p class="also" id="version" hidden><a href="https://github.com/ThatMrE/Sol-1/releases/latest"></a></p>
   </div>
 </section>
 
@@ -153,6 +154,19 @@
   window.addEventListener('resize', draw);
   draw(); go();
 })();
+
+// the version the download buttons fetch, from the latest release; stays hidden if GitHub can't be reached
+fetch('https://api.github.com/repos/ThatMrE/Sol-1/releases/latest')
+  .then(function (r) { if (!r.ok) throw r; return r.json(); })
+  .then(function (rel) {
+    var v = (rel.tag_name || '').replace(/^v/, '');
+    if (!/^\d+(\.\d+)+$/.test(v)) return;
+    var day = new Date(rel.published_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    var p = document.getElementById('version');
+    p.firstChild.textContent = 'Version ' + v + ', ' + day;
+    p.hidden = false;
+  })
+  .catch(function () {});
 </script>
 </body>
 </html>
