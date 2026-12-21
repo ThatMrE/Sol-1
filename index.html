@@ -5,11 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sol-1</title>
 <meta name="description" content="Sol-1 stands for day one. A sobriety and habit tracker for Android and iPhone: your day count inside the growth rings of a tree, on your lock screen or as your wallpaper.">
+<link rel="canonical" href="https://sol-1.netlify.app/">
 <meta name="theme-color" content="#0d0f0b">
 <meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sol-1">
+<meta property="og:url" content="https://sol-1.netlify.app/">
 <meta property="og:title" content="Sol-1">
 <meta property="og:description" content="Your day count inside the growth rings of a tree. A sobriety and habit tracker for Android and iPhone.">
 <meta property="og:image" content="https://sol-1.netlify.app/assets/screens/showcase.webp">
+<meta property="og:image:alt" content="The Sol-1 app, a tracker sheet, the lock screen widget, the live wallpaper and the home screen widget.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sol-1">
+<meta name="twitter:description" content="Your day count inside the growth rings of a tree. A sobriety and habit tracker for Android and iPhone.">
+<meta name="twitter:image" content="https://sol-1.netlify.app/assets/screens/showcase.webp">
+<meta name="twitter:image:alt" content="The Sol-1 app, a tracker sheet, the lock screen widget, the live wallpaper and the home screen widget.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/fraunces-light.ttf" as="font" type="font/ttf" crossorigin>
 <style>
@@ -30,7 +40,7 @@
   input[type=range]::-moz-range-track { height: 1px; background: var(--line); }
   input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--birch); margin-top: -7px; border: 0; }
   input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--birch); border: 0; }
-  .name { font-family: SolNumber, Georgia, serif; font-size: 22px; margin: 18px 0 0; }
+  .name { font-family: SolNumber, Georgia, serif; font-weight: 400; font-size: 22px; line-height: 1.6; margin: 18px 0 0; }
   .line { color: var(--quiet); margin: 2px 0 18px; font-size: 15px; }
   .also { margin: 10px 0 0; font-size: 14px; color: var(--quiet); }
   .also a { color: var(--quiet); }
@@ -57,7 +67,7 @@
   <div class="tree"><canvas id="tree" role="img" aria-label="Growth rings of a tree around the number 47"></canvas></div>
   <div class="under">
     <input id="days" type="range" min="0" max="730" value="47" aria-label="Days. Drag to watch the rings grow.">
-    <p class="name">Sol-1</p>
+    <h1 class="name">Sol-1</h1>
     <p class="line">Day one, then the next. On your lock screen.</p>
     <a href="https://github.com/ThatMrE/Sol-1/releases/latest/download/sol-1.apk">Download for Android</a>
     <p class="also">or <a href="#iphone">iPhone</a>, sideloaded</p>
@@ -66,7 +76,7 @@
 </section>
 
 <main>
-  <div class="shots" tabindex="0" aria-label="Screens from the app">
+  <div class="shots" tabindex="0" role="region" aria-label="Screens from the app">
     <img src="assets/screens/05-wallpaper.webp" width="832" height="1792" loading="lazy" alt="Sol-1 as the live wallpaper: one tree with 47 at its heart, under the lock screen clock.">
     <img src="assets/screens/03-lock-screen.webp" width="832" height="1792" loading="lazy" alt="A lock screen with two Sol-1 widgets, each only rings and a number.">
     <img src="assets/screens/04-home-screen.webp" width="832" height="1792" loading="lazy" alt="A home screen with two Sol-1 widgets showing 9 and 365.">
@@ -131,7 +141,8 @@
 
   var canvas = document.getElementById('tree'), slider = document.getElementById('days');
   var seed = A.hash('ab12cd34'), color = A.woodFor(seed);
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduce = motion.matches;
   var shown = reduce ? +slider.value : 0, target = +slider.value, raf = 0;
 
   function draw() {
@@ -152,6 +163,15 @@
   function go() { if (!raf) raf = requestAnimationFrame(step); }
   slider.addEventListener('input', function () { target = +slider.value; go(); });
   window.addEventListener('resize', draw);
+  // keep the preference live: a change mid-drag snaps to the chosen day
+  function applyMotion() {
+    reduce = motion.matches;
+    if (!reduce) return;
+    shown = target;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    draw();
+  }
+  if (motion.addEventListener) motion.addEventListener('change', applyMotion);
   draw(); go();
 })();
 

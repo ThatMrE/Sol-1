@@ -1,0 +1,11 @@
+# Security headers for https://sol-1.netlify.app.
+# Publish directory and build command stay in the Netlify site settings.
+# This file does not add a build or any redirects.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
