@@ -1,15 +1,15 @@
 import SwiftUI
-import UIKit
 
 @main
 struct Sol1App: App {
     @StateObject private var trackers: Trackers
 
     init() {
-        // UI tests start from an empty list, and with nothing moving, so the runner sees an idle app.
+        // UI tests start from an empty list. The breathing animation is already still, so the
+        // runner sees an idle app. Animations themselves stay on: a SwiftUI sheet is presented
+        // through them, and turning every animation off drops that first sheet on a cold simulator.
         if Testing.on {
             Store.save([])
-            UIView.setAnimationsEnabled(false)
         }
         _trackers = StateObject(wrappedValue: Trackers())
     }
