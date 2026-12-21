@@ -105,6 +105,9 @@ private struct TreeButton: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var breathe = false
 
+    /** No breathing under Reduce Motion, or in UI tests, which wait for the app to go idle. */
+    private var still: Bool { reduceMotion || Testing.on }
+
     var body: some View {
         Button(action: action) {
             Image(uiImage: Art.tree(tracker, now: now, side: 340))
@@ -112,8 +115,8 @@ private struct TreeButton: View {
                 .scaledToFit()
                 .frame(maxWidth: 340)
                 .scaleEffect(breathe ? 1.01 : 0.99)
-                .animation(reduceMotion ? nil : .easeInOut(duration: 3).repeatForever(autoreverses: true), value: breathe)
-                .onAppear { if !reduceMotion { breathe = true } }
+                .animation(still ? nil : .easeInOut(duration: 3).repeatForever(autoreverses: true), value: breathe)
+                .onAppear { if !still { breathe = true } }
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

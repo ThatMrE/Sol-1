@@ -49,6 +49,29 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.thatmre.sol1
         PRODUCT_NAME: Sol1
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  Sol1Tests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Sol1Tests
+    dependencies:
+      - target: Sol1
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.thatmre.sol1.tests
+  Sol1UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - Sol1UITests
+    dependencies:
+      - target: Sol1
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.thatmre.sol1.uitests
+        TEST_TARGET_NAME: Sol1
   Sol1Widget:
     type: app-extension
     platform: iOS
@@ -72,3 +95,13 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.thatmre.sol1.widget
         PRODUCT_NAME: Sol1Widget
+schemes:
+  Sol1:
+    build:
+      targets:
+        Sol1: all
+    test:
+      gatherCoverageData: false
+      targets:
+        - Sol1Tests
+        - Sol1UITests
